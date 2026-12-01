@@ -20,12 +20,24 @@ jobs:
           java-version: "17"
           cache: gradle
       - name: Install build SDK
-        run: sdkmanager "platforms;android-36" "build-tools;36.1.0"
+        shell: bash
+        run: |
+          sdkmanager_bin=$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' | sort -V | tail -n 1)
+          test -x "$sdkmanager_bin"
+          "$sdkmanager_bin" "platforms;android-36" "build-tools;36.1.0"
       - name: Compile and test
         run: bash ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
-      - name: Upload APK
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: shancai-bujing-arm64-debug
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: Compile release
+        run: bash ./gradlew :app:assembleRelease --no-daemon
+      - name: Upload unsigned release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: shancai-bujing-arm64-unsigned-release
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
