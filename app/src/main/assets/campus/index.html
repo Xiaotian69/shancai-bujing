@@ -1,0 +1,5461 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山财步径 · 校区路线</title>
+<style>
+:root{font:15px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:#182d2b;background:#f3f5ef;--green:#145d50;--muted:#47645d;--line:#d4ded1;--white:#fffefa;--orange:#9e4408}
+*{box-sizing:border-box}body{margin:0}main{max-width:1420px;margin:0 auto;padding:34px 32px 26px}
+header{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:21px}h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.065em;margin:0;line-height:1.14}header p{margin:8px 0 0;color:var(--muted)}button,select{font:inherit}button{cursor:pointer}
+.campus-options{display:flex;gap:6px;padding:5px;border:1px solid var(--line);border-radius:12px;background:#e8ede3}
+.campus-options button{border:0;background:transparent;color:#324c43;border-radius:7px;padding:8px 13px;white-space:nowrap;font-weight:700}
+.campus-options button[aria-pressed="true"]{background:var(--white);color:#144d40;box-shadow:0 1px 4px #0a321826}
+.workspace{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;align-items:start}
+.panel,.map-shell,.details{background:var(--white);border:1px solid var(--line);border-radius:14px}
+.panel{padding:18px;min-width:0}h2{font-size:17px;margin:0 0 12px;letter-spacing:-.03em}
+.field{display:block;margin-bottom:13px;font-weight:700;font-size:13px}
+.field select{margin-top:5px;display:block;width:100%;border:1px solid #cddad0;background:#fbfcf8;border-radius:7px;padding:9px;color:#203c34}
+fieldset{margin:14px 0 12px;padding:10px 12px 9px;border:1px solid var(--line);border-radius:8px}
+legend{padding:0 5px;font-size:13px;font-weight:700}
+fieldset label{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:14px}input[type=radio]{accent-color:var(--green)}
+.primary,.secondary,.preset,.map-actions button{border-radius:8px;padding:8px 11px}
+.primary{background:var(--green);color:white;border:1px solid var(--green);font-weight:700;width:100%}
+.secondary,.preset,.map-actions button{background:var(--white);border:1px solid #c9d8cd;color:#264a42}
+.secondary{width:100%;margin-top:8px}.preset{padding:5px 8px;text-align:left;font-size:12px}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #8b440d;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}button:hover:not(:disabled){filter:brightness(.96)}
+.presets-label{display:block;color:var(--muted);font-size:12px;margin:13px 0 6px}.presets{display:flex;gap:6px;flex-wrap:wrap}
+.route-output{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.route-output p{margin:7px 0;font-size:12px;color:#425e55}.route-output .headline{margin:0;color:#15342b;font-weight:700;font-size:14px}.distance{display:block;font-size:30px;line-height:1.25;letter-spacing:-.05em;color:var(--green);font-variant-numeric:tabular-nums;font-weight:720}.steps{margin:6px 0 8px;padding-left:19px;font-size:13px}.steps li+li{margin-top:3px}
+#notice{color:#834111}#repeat-note{color:#344f46}
+.map-shell{overflow:hidden}.map-top,.map-footer{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:8px}.map-top h2{margin:0;font-size:15px}.map-actions{display:flex;gap:6px}.map-actions button{padding:5px 9px;font-size:12px}
+#campus-map{display:block;width:100%;height:clamp(500px,66vh,720px);background:#eef1e9;border-block:1px solid #dce3d9}
+.map-footer{flex-wrap:wrap;font-size:12px;color:var(--muted)}.legend{display:flex;flex-wrap:wrap;gap:6px 13px}.key{display:inline-flex;align-items:center;gap:6px}.key::before{display:inline-block;content:"";width:16px;border-top:3px solid var(--key-color);border-radius:2px}.key.dashed::before{border-top-style:dashed}.route-arrow{color:#154d46;font-weight:700}
+#street-label{font-size:12px}
+.campus-fill{fill:#f9faf4;stroke:#ccd9cb;stroke-width:1.1}
+.street-fill{fill:#d9e1df}.street-text{font-size:var(--street-size,9px);fill:#4c6560;font-weight:700;paint-order:stroke;stroke:#f4f6ee;stroke-width:3;stroke-linejoin:round}
+.field-fill{fill:#d4e8cf;stroke:#b6cfb0;stroke-width:2}.green-fill{fill:#e0ebd9}.building-fill{fill:#e4e6dd;stroke:#cfd8cb;stroke-width:.75}
+.road{stroke:#9caea4;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}.road.approx{stroke:#8d9e94;stroke-dasharray:3 4}.road.lap-guide{stroke:#578471;stroke-width:2.1}
+.route-outline{fill:none;stroke:#fffefa;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.route{stroke:#135f55;stroke-width:4.3;fill:none;stroke-linecap:round;stroke-linejoin:round}.route.approx{stroke:#a04e15;stroke-dasharray:5 4}.route.ring{stroke:#008564;stroke-width:5}.route.repeated{stroke:#6761a2;stroke-dasharray:5 4}.route.approach{stroke:#a04e15;stroke-dasharray:5 4}.route.halo{opacity:.1}
+.marker{cursor:pointer}.marker-ring{fill:#fffefa;stroke:#dae6dd;stroke-width:1}.marker-dot{fill:var(--marker,#176653);stroke:white;stroke-width:1}.marker.area .marker-dot{fill:#fffefa;stroke:var(--marker,#176653);stroke-width:1.8;stroke-dasharray:1.6 1.1}.marker:focus .marker-ring,.marker:hover .marker-ring{stroke:#9a4b12;stroke-width:2}.marker .marker-letter{font-weight:750;font-size:10px;fill:white;text-anchor:middle;dominant-baseline:central;pointer-events:none}.marker.selected .marker-dot{stroke:white;stroke-width:1.4;stroke-dasharray:none;fill:#203f65}.marker.selected .marker-ring{stroke:#203f65}
+.point-line{stroke:#697968;stroke-dasharray:2 2;stroke-width:1.1;pointer-events:none}.point-text{font-size:var(--label-size,10px);font-weight:700;fill:#2a4439;pointer-events:none;paint-order:stroke;stroke:#f9faf5;stroke-width:3.5;stroke-linejoin:round}.point-text.selected{fill:#172f4e;font-size:var(--selected-size,11px)}
+.details{margin-top:16px;padding:11px 17px;color:#3b514b}.details summary{cursor:pointer;font-weight:700}.details p{font-size:13px;margin:8px 0}.details ul{font-size:13px;margin:10px 0;padding-left:20px}.details li+li{margin-top:4px}.details a{color:#1a5849}
+@media(max-width:850px){main{padding:20px 16px}.workspace{grid-template-columns:250px minmax(0,1fr)}#campus-map{height:570px}}
+@media(max-width:665px){header{align-items:start;flex-direction:column;gap:12px}.workspace{grid-template-columns:1fr}.panel{padding:14px}.map-top{align-items:start}#campus-map{height:360px}#campus-map[data-campus=wucheng]{height:500px}}
+
+:root{background:#f7f2ed;--green:#782f43;--line:#e6d9d5;--muted:#675555;color:#33292b;--white:#fffdf9}
+main{padding:18px 14px 22px}header{align-items:flex-start;gap:12px;flex-direction:column;margin-bottom:14px}
+h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{font-size:14px}
+.campus-options{width:100%;background:#f1e6e3;border-color:#e4d7d2}
+.campus-options button{flex:1;padding:10px 8px;color:#684254}
+.campus-options button[aria-pressed=true]{background:#782f43;color:white;box-shadow:none}
+.panel,.map-shell,.details{border-radius:13px}.panel{padding:13px}.workspace{gap:11px}
+.field select{background:#fffaf5;color:#44343b;border-color:#e2d5cf}
+.route-output .headline,.distance{color:#632e43}
+.header-actions,.manual-actions{display:flex;gap:6px}.manual-actions .secondary{margin-top:2px}
+#manual-count{margin:0 0 7px;font-size:14px;color:#6a505a}
+#campus-map{background:#f1eee6}
+@media(max-width:665px){#campus-map,#campus-map[data-campus=wucheng]{height:300px}#manual-panel{padding:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1 id="page-title">校区选点</h1><p id="page-hint">先选校区，再选起点和途经点。</p></div>
+<div id="campus-options" class="campus-options" role="group" aria-label="校区"></div>
+</header>
+<div class="workspace">
+<section id="point-panel" class="panel" aria-labelledby="form-title">
+<h2 id="form-title">选两个路标</h2>
+<label class="field" for="point-a">A · 起点<select id="point-a"></select></label>
+<label class="field" for="point-b">B · 途经点<select id="point-b"></select></label>
+<fieldset><legend>路线方式</legend>
+<label><input type="radio" name="mode" value="track" checked>绕操场一圈 + 两个路标</label>
+<label><input type="radio" name="mode" value="pair">只走两点</label>
+</fieldset>
+<button class="primary" id="swap" type="button">互换起点和途经点</button>
+<span class="presets-label">试一条路线</span><div id="presets" class="presets"></div>
+<div class="route-output" aria-live="polite">
+<strong id="route-title" class="headline"></strong>
+<span id="distance" class="distance"></span>
+<ol id="steps" class="steps"></ol>
+<p id="repeat-note"></p>
+<p id="notice"></p>
+</div>
+
+</section>
+<section id="manual-panel" class="panel" aria-labelledby="manual-title" hidden>
+<h2 id="manual-title">绘制路线</h2>
+<p id="manual-count" role="status"></p>
+<div class="manual-actions">
+<button id="manual-undo" class="secondary" type="button">撤回一点</button>
+<button id="manual-close" class="secondary" type="button">连回起点</button>
+<button id="manual-clear" class="secondary" type="button">清空</button>
+</div>
+</section>
+<section class="map-shell" aria-labelledby="map-campus">
+<div class="map-top">
+<h2 id="map-campus"></h2>
+<div class="map-actions">
+<button id="all-map" type="button">看全校区</button>
+<button id="fit-map" type="button">聚焦路线</button>
+</div>
+</div>
+<svg id="campus-map" role="group" aria-label="校园道路与可选择的路标"></svg>
+<div class="map-footer">
+<div class="legend">
+<span class="key" style="--key-color:#135f55">接入路线</span>
+<span class="key" style="--key-color:#008564">操场一圈</span>
+<span class="key dashed" style="--key-color:#a04e15">待核路段</span>
+<span class="key dashed" style="--key-color:#6761a2">往返共用</span>
+</div>
+<span id="map-hint">点击地图路标可选点</span>
+</div>
+</section>
+</div>
+<details class="details"><summary id="catalog-label">未定位楼栋与资料</summary>
+<p id="campus-note"></p><ul id="pending-list"></ul><ul id="sources"></ul>
+</details>
+</main>
+<script id="network-data" type="application/json">{
+  "version": 1,
+  "coordinateSystem": "WGS84",
+  "updated": "2026-12-01",
+  "scope": "山西财经大学迎泽校区及坞城校区北院与南院室外步行路线。两校区分别选点。",
+  "sources": {
+    "teach": [
+      "新旧教学场所对照表",
+      "https://gggl.sxufe.edu.cn/__local/B/E9/3F/0F6B936F05D0DEE7199A6ED3B95_985EF620_30DBE.pdf"
+    ],
+    "wcplan": [
+      "教务部 · 坞城教学场地分布图（2013）",
+      "https://jwc.sxufe.edu.cn/info/1037/2136.htm"
+    ],
+    "wc2024": [
+      "2024 山西 CSP-J/S 认证报到图 · 立信楼与南院西门",
+      "https://www.noi.cn/gs/xw/sx/2024-10-05/830643.shtml?province=df"
+    ],
+    "osm": [
+      "© OpenStreetMap 贡献者 · ODbL",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "amap": [
+      "高德地图 · 校园建筑与道路交叉对照",
+      "https://ditu.amap.com/place/B015F14X6Z"
+    ],
+    "imagery": [
+      "Esri World Imagery · 航片交叉对照",
+      "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9"
+    ],
+    "wifisite": [
+      "学校 · 校园网覆盖范围及楼栋名单",
+      "https://wlzx.sxufe.edu.cn/info/1006/1129.htm"
+    ],
+    "wcflag": [
+      "体育学院 · 坞城校区体育场升旗",
+      "https://www.sxufe.edu.cn/info/1872/93033.htm"
+    ],
+    "yzflag": [
+      "山西财经大学官方微博 · 两校区操场升旗",
+      "https://www.sina.cn/news/detail/5136159330534754.html"
+    ],
+    "yzphoto": [
+      "学校 · 迎泽校区风光与求真楼照片",
+      "https://www.sxufe.edu.cn/info/1328/25934.htm"
+    ],
+    "yzgate": [
+      "高德地图 · 迎泽校区南门",
+      "https://ditu.amap.com/place/B015F0I8BK"
+    ],
+    "yzdorm378": [
+      "学校 · 迎泽校区 3、7、8 号学生公寓",
+      "https://www.sxufe.edu.cn/info/1647/117513.htm"
+    ],
+    "yzdorm14": [
+      "学校 · 迎泽校区 1、4 号公寓",
+      "https://www.sxufe.edu.cn/info/1647/94973.htm"
+    ],
+    "yzdorm5": [
+      "学校 · 迎泽校区 5 号学生公寓",
+      "https://gggl.sxufe.edu.cn/__local/6/8C/07/9C88E70834294D922AC71E00215_9E63C08F_91523.pdf#page=13"
+    ],
+    "yzdorm6": [
+      "学校 · 迎泽校区 6 号公寓",
+      "https://www.sxufe.edu.cn/info/1647/95573.htm"
+    ],
+    "yzhints": [
+      "学生公开宿舍介绍 · 仅作区域辨认线索",
+      "https://www.douyin.com/video/7256682072188800275"
+    ],
+    "wc18": [
+      "学校 · 坞城校区 18 号学生公寓公告",
+      "https://www.sxufe.edu.cn/info/1647/115733.htm"
+    ],
+    "wcnew": [
+      "学校 · 坞城校区南区拟建学生宿舍公告",
+      "https://www.sxufe.edu.cn/info/1648/101263.htm"
+    ],
+    "wc1w3w": [
+      "学校 · 坞城校区 1 号西、3 号西公告",
+      "https://www.sxufe.edu.cn/tzgong_g/gg/126.htm"
+    ],
+    "yzdorm8": [
+      "学校 · 迎泽 8 号楼临南内环街",
+      "https://xxgk.sxufe.edu.cn/info/1022/8363.htm"
+    ]
+  },
+  "campuses": [
+    {
+      "id": "yingze",
+      "name": "迎泽校区（北校）",
+      "extent": [
+        [
+          112.546258,
+          37.8405065
+        ],
+        [
+          112.5502702,
+          37.8381379
+        ]
+      ],
+      "nodes": {
+        "southgate": [
+          112.548388,
+          37.8382103
+        ],
+        "gatebend": [
+          112.548388,
+          37.8384221
+        ],
+        "plaza_sw": [
+          112.5480599,
+          37.8385316
+        ],
+        "plaza_se": [
+          112.5486246,
+          37.838537
+        ],
+        "plaza_nw": [
+          112.5480599,
+          37.8390443
+        ],
+        "plaza_ne": [
+          112.5486407,
+          37.8390286
+        ],
+        "plaza_mid": [
+          112.5483826,
+          37.8389984
+        ],
+        "study_e": [
+          112.5488451,
+          37.8390798
+        ],
+        "courtpath": [
+          112.5489903,
+          37.8391437
+        ],
+        "fieldside": [
+          112.5490494,
+          37.8394701
+        ],
+        "fieldfront": [
+          112.5490601,
+          37.8398302
+        ],
+        "qz_w": [
+          112.5477049,
+          37.8394418
+        ],
+        "qz_sw": [
+          112.5477049,
+          37.8391029
+        ],
+        "qz_n": [
+          112.5483126,
+          37.8394516
+        ],
+        "qz_e": [
+          112.5489795,
+          37.8394614
+        ],
+        "dorm7": [
+          112.5486245,
+          37.8399056
+        ],
+        "dormupper": [
+          112.5487428,
+          37.8399058
+        ],
+        "dormcorner": [
+          112.548974,
+          37.8399063
+        ],
+        "bathbend": [
+          112.5479791,
+          37.8398195
+        ],
+        "bath_s": [
+          112.5479845,
+          37.8394467
+        ],
+        "crosswest": [
+          112.547124,
+          37.8394321
+        ],
+        "westtop": [
+          112.5470917,
+          37.8397329
+        ],
+        "westnw": [
+          112.5466937,
+          37.839732
+        ],
+        "westmid": [
+          112.5466776,
+          37.8394227
+        ],
+        "westbranch": [
+          112.5466777,
+          37.8390287
+        ],
+        "westsouth": [
+          112.5466939,
+          37.8385287
+        ],
+        "westbottom": [
+          112.5471188,
+          37.8385169
+        ],
+        "westlib": [
+          112.5476727,
+          37.8385223
+        ],
+        "westgate": [
+          112.546484,
+          37.839435
+        ],
+        "library": [
+          112.5478932,
+          37.8390524
+        ]
+      },
+      "edges": [
+        {
+          "id": "gatebend:southgate",
+          "a": "southgate",
+          "b": "gatebend",
+          "name": "南门及校内南侧路",
+          "evidence": "mapped",
+          "meters": 23.55
+        },
+        {
+          "id": "gatebend:plaza_sw",
+          "a": "gatebend",
+          "b": "plaza_sw",
+          "name": "南门及校内南侧路",
+          "evidence": "mapped",
+          "meters": 31.28
+        },
+        {
+          "id": "plaza_sw:westlib",
+          "a": "plaza_sw",
+          "b": "westlib",
+          "name": "南门及校内南侧路",
+          "evidence": "mapped",
+          "meters": 34.02
+        },
+        {
+          "id": "westbottom:westlib",
+          "a": "westlib",
+          "b": "westbottom",
+          "name": "南门及校内南侧路",
+          "evidence": "mapped",
+          "meters": 48.64
+        },
+        {
+          "id": "westbottom:westsouth",
+          "a": "westbottom",
+          "b": "westsouth",
+          "name": "南门及校内南侧路",
+          "evidence": "mapped",
+          "meters": 37.34
+        },
+        {
+          "id": "gatebend:plaza_se",
+          "a": "gatebend",
+          "b": "plaza_se",
+          "name": "教学区环路",
+          "evidence": "mapped",
+          "meters": 24.39
+        },
+        {
+          "id": "plaza_ne:plaza_se",
+          "a": "plaza_se",
+          "b": "plaza_ne",
+          "name": "教学区环路",
+          "evidence": "mapped",
+          "meters": 54.68
+        },
+        {
+          "id": "plaza_mid:plaza_ne",
+          "a": "plaza_ne",
+          "b": "plaza_mid",
+          "name": "教学区环路",
+          "evidence": "mapped",
+          "meters": 22.91
+        },
+        {
+          "id": "plaza_mid:plaza_nw",
+          "a": "plaza_mid",
+          "b": "plaza_nw",
+          "name": "教学区环路",
+          "evidence": "mapped",
+          "meters": 28.79
+        },
+        {
+          "id": "library:plaza_nw",
+          "a": "plaza_nw",
+          "b": "library",
+          "name": "教学区环路",
+          "evidence": "mapped",
+          "meters": 14.67
+        },
+        {
+          "id": "library:qz_sw",
+          "a": "library",
+          "b": "qz_sw",
+          "name": "教学区环路",
+          "evidence": "mapped",
+          "meters": 17.46
+        },
+        {
+          "id": "qz_sw:qz_w",
+          "a": "qz_sw",
+          "b": "qz_w",
+          "name": "教学区环路",
+          "evidence": "mapped",
+          "meters": 37.68
+        },
+        {
+          "id": "bath_s:qz_w",
+          "a": "qz_w",
+          "b": "bath_s",
+          "name": "教学区环路",
+          "evidence": "mapped",
+          "meters": 24.56
+        },
+        {
+          "id": "bath_s:qz_n",
+          "a": "bath_s",
+          "b": "qz_n",
+          "name": "教学区环路",
+          "evidence": "mapped",
+          "meters": 28.82
+        },
+        {
+          "id": "qz_e:qz_n",
+          "a": "qz_n",
+          "b": "qz_e",
+          "name": "教学区环路",
+          "evidence": "mapped",
+          "meters": 58.57
+        },
+        {
+          "id": "courtpath:qz_e",
+          "a": "qz_e",
+          "b": "courtpath",
+          "name": "教学区环路",
+          "evidence": "mapped",
+          "meters": 35.34
+        },
+        {
+          "id": "courtpath:study_e",
+          "a": "courtpath",
+          "b": "study_e",
+          "name": "教学区环路",
+          "evidence": "mapped",
+          "meters": 14.6
+        },
+        {
+          "id": "plaza_ne:study_e",
+          "a": "study_e",
+          "b": "plaza_ne",
+          "name": "教学区环路",
+          "evidence": "mapped",
+          "meters": 18.83
+        },
+        {
+          "id": "plaza_nw:plaza_sw",
+          "a": "plaza_sw",
+          "b": "plaza_nw",
+          "name": "",
+          "evidence": "mapped",
+          "meters": 57.01
+        },
+        {
+          "id": "crosswest:qz_w",
+          "a": "qz_w",
+          "b": "crosswest",
+          "name": "公寓西区道路",
+          "evidence": "mapped",
+          "meters": 51.02
+        },
+        {
+          "id": "crosswest:westmid",
+          "a": "crosswest",
+          "b": "westmid",
+          "name": "公寓西区道路",
+          "evidence": "mapped",
+          "meters": 39.21
+        },
+        {
+          "id": "westbranch:westmid",
+          "a": "westmid",
+          "b": "westbranch",
+          "name": "公寓西区道路",
+          "evidence": "mapped",
+          "meters": 43.81
+        },
+        {
+          "id": "westbranch:westsouth",
+          "a": "westbranch",
+          "b": "westsouth",
+          "name": "公寓西区道路",
+          "evidence": "mapped",
+          "meters": 55.62
+        },
+        {
+          "id": "westmid:westnw",
+          "a": "westmid",
+          "b": "westnw",
+          "name": "公寓区外环",
+          "evidence": "mapped",
+          "meters": 34.42
+        },
+        {
+          "id": "westnw:westtop",
+          "a": "westnw",
+          "b": "westtop",
+          "name": "公寓区外环",
+          "evidence": "mapped",
+          "meters": 34.95
+        },
+        {
+          "id": "crosswest:westtop",
+          "a": "westtop",
+          "b": "crosswest",
+          "name": "公寓区外环",
+          "evidence": "mapped",
+          "meters": 33.57
+        },
+        {
+          "id": "crosswest:westbottom",
+          "a": "crosswest",
+          "b": "westbottom",
+          "name": "公寓区外环",
+          "evidence": "mapped",
+          "meters": 101.77
+        },
+        {
+          "id": "westgate:westmid",
+          "a": "westgate",
+          "b": "westmid",
+          "name": "西侧道路",
+          "evidence": "approx",
+          "meters": 17.06
+        },
+        {
+          "id": "bath_s:bathbend",
+          "a": "bath_s",
+          "b": "bathbend",
+          "name": "生活区环路",
+          "evidence": "mapped",
+          "meters": 41.46
+        },
+        {
+          "id": "bathbend:dorm7",
+          "a": "bathbend",
+          "b": "dorm7",
+          "name": "生活区环路",
+          "evidence": "mapped",
+          "meters": 57.48
+        },
+        {
+          "id": "dorm7:dormupper",
+          "a": "dorm7",
+          "b": "dormupper",
+          "name": "生活区环路",
+          "evidence": "mapped",
+          "meters": 10.39
+        },
+        {
+          "id": "dormcorner:dormupper",
+          "a": "dormupper",
+          "b": "dormcorner",
+          "name": "生活区环路",
+          "evidence": "mapped",
+          "meters": 20.3
+        },
+        {
+          "id": "dormcorner:qz_e",
+          "a": "dormcorner",
+          "b": "qz_e",
+          "name": "生活区环路",
+          "evidence": "mapped",
+          "meters": 49.47
+        },
+        {
+          "id": "dormcorner:fieldfront",
+          "a": "dormcorner",
+          "b": "fieldfront",
+          "name": "操场西北侧",
+          "evidence": "approx",
+          "meters": 11.35
+        },
+        {
+          "id": "fieldfront:fieldside",
+          "a": "fieldfront",
+          "b": "fieldside",
+          "name": "操场西北侧",
+          "evidence": "approx",
+          "meters": 40.05
+        },
+        {
+          "id": "fieldside:qz_e",
+          "a": "fieldside",
+          "b": "qz_e",
+          "name": "操场西北侧",
+          "evidence": "approx",
+          "meters": 6.21
+        },
+        {
+          "id": "courtpath:fieldside",
+          "a": "fieldside",
+          "b": "courtpath",
+          "name": "操场西侧",
+          "evidence": "approx",
+          "meters": 36.66
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "yz-qz",
+          "name": "求真楼",
+          "kind": "teaching",
+          "accessNode": "plaza_mid",
+          "position": [
+            112.5483503,
+            37.8392568
+          ],
+          "evidence": "located",
+          "sources": [
+            "teach",
+            "yzphoto",
+            "imagery"
+          ],
+          "note": "建筑南侧道路；按校门正对大楼照片与影像对应。"
+        },
+        {
+          "id": "yz-lib",
+          "name": "迎泽图书馆（北图）",
+          "kind": "teaching",
+          "accessNode": "library",
+          "position": [
+            112.5476081,
+            37.8388273
+          ],
+          "evidence": "located",
+          "sources": [
+            "teach",
+            "amap",
+            "imagery"
+          ],
+          "note": "建筑北侧道路。"
+        },
+        {
+          "id": "yz-track",
+          "name": "迎泽体育场（操场）",
+          "kind": "sport",
+          "accessNode": "fieldside",
+          "position": [
+            112.5496194,
+            37.8394543
+          ],
+          "evidence": "located",
+          "sources": [
+            "teach",
+            "imagery",
+            "amap"
+          ],
+          "note": "规划经过操场西侧道路；进场口开放情况需现场确认。"
+        },
+        {
+          "id": "yz-flag",
+          "name": "操场升旗区（旗杆附近）",
+          "kind": "landmark",
+          "accessNode": "fieldfront",
+          "position": [
+            112.5493182,
+            37.839852
+          ],
+          "evidence": "area",
+          "sources": [
+            "yzflag",
+            "imagery"
+          ],
+          "note": "官微确认在操场举行升旗；旗杆所在侧和杆基未核实。以操场西北侧道路作为到场参考。"
+        },
+        {
+          "id": "yz-gate",
+          "name": "迎泽南门",
+          "kind": "landmark",
+          "accessNode": "southgate",
+          "position": [
+            112.548388,
+            37.8382103
+          ],
+          "evidence": "located",
+          "sources": [
+            "yzgate",
+            "imagery"
+          ],
+          "note": "南内环街校门内侧。"
+        },
+        {
+          "id": "yz-bath",
+          "name": "校内浴室",
+          "kind": "landmark",
+          "accessNode": "bathbend",
+          "position": [
+            112.5477748,
+            37.8397386
+          ],
+          "evidence": "located",
+          "sources": [
+            "amap",
+            "imagery"
+          ],
+          "note": "地图标注为男浴室，作为生活区建筑参照。"
+        },
+        {
+          "id": "yz-west",
+          "name": "西侧学生公寓区",
+          "kind": "dorm",
+          "accessNode": "crosswest",
+          "position": [
+            112.5468874,
+            37.8393087
+          ],
+          "evidence": "area",
+          "sources": [
+            "yzhints",
+            "imagery"
+          ],
+          "note": "3、4、6 号楼的区域线索；具体楼栋和入口需核。"
+        },
+        {
+          "id": "yz-d7",
+          "name": "7号公寓一带",
+          "kind": "dorm",
+          "accessNode": "dorm7",
+          "position": [
+            112.5487159,
+            37.8397956
+          ],
+          "evidence": "area",
+          "sources": [
+            "yzdorm378",
+            "yzhints",
+            "imagery"
+          ],
+          "note": "按食堂、求真楼、操场的相邻关系定位到一带；楼牌需核。"
+        },
+        {
+          "id": "yz-d9",
+          "name": "9号公寓一带",
+          "kind": "dorm",
+          "accessNode": "bath_s",
+          "position": [
+            112.5478232,
+            37.8395777
+          ],
+          "evidence": "area",
+          "sources": [
+            "yzhints",
+            "amap",
+            "imagery"
+          ],
+          "note": "按宿舍邻近澡堂、便利店的线索定位到一带；楼牌需核。"
+        },
+        {
+          "id": "yz-white",
+          "name": "小白楼（八号楼教室）",
+          "kind": "teaching",
+          "accessNode": null,
+          "position": null,
+          "evidence": "pending",
+          "sources": [
+            "teach",
+            "yzdorm8"
+          ],
+          "note": "教学场所对照表有名称；需与临街 8 号公寓楼的实际楼牌及入口一并核对。"
+        },
+        {
+          "id": "yz-d1",
+          "name": "1号学生公寓",
+          "kind": "dorm",
+          "accessNode": null,
+          "position": null,
+          "evidence": "pending",
+          "sources": [
+            "yzdorm14"
+          ],
+          "note": "楼号有来源，暂无可信的单栋落点。"
+        },
+        {
+          "id": "yz-d2",
+          "name": "2号学生公寓",
+          "kind": "dorm",
+          "accessNode": null,
+          "position": null,
+          "evidence": "pending",
+          "sources": [
+            "yzhints"
+          ],
+          "note": "楼号有来源，暂无可信的单栋落点。"
+        },
+        {
+          "id": "yz-d3",
+          "name": "3号学生公寓",
+          "kind": "dorm",
+          "accessNode": null,
+          "position": null,
+          "evidence": "pending",
+          "sources": [
+            "yzdorm378",
+            "yzhints"
+          ],
+          "note": "楼号有来源，暂无可信的单栋落点。 可先选西侧学生公寓区。"
+        },
+        {
+          "id": "yz-d4",
+          "name": "4号学生公寓",
+          "kind": "dorm",
+          "accessNode": null,
+          "position": null,
+          "evidence": "pending",
+          "sources": [
+            "yzdorm14",
+            "yzhints"
+          ],
+          "note": "楼号有来源，暂无可信的单栋落点。 可先选西侧学生公寓区。"
+        },
+        {
+          "id": "yz-d5",
+          "name": "5号学生公寓",
+          "kind": "dorm",
+          "accessNode": null,
+          "position": null,
+          "evidence": "pending",
+          "sources": [
+            "yzdorm5"
+          ],
+          "note": "楼号有来源，暂无可信的单栋落点。"
+        },
+        {
+          "id": "yz-d6",
+          "name": "6号学生公寓",
+          "kind": "dorm",
+          "accessNode": null,
+          "position": null,
+          "evidence": "pending",
+          "sources": [
+            "yzdorm6",
+            "yzhints"
+          ],
+          "note": "楼号有来源，暂无可信的单栋落点。 可先选西侧学生公寓区。"
+        },
+        {
+          "id": "yz-d8",
+          "name": "8号学生公寓",
+          "kind": "dorm",
+          "accessNode": null,
+          "position": null,
+          "evidence": "pending",
+          "sources": [
+            "yzdorm378",
+            "yzdorm8"
+          ],
+          "note": "楼号有来源，暂无可信的单栋落点。 学校公告说明一层临南内环街。"
+        }
+      ],
+      "backdrop": [
+        {
+          "kind": "campus",
+          "geometry": [
+            [
+              112.5463387,
+              37.8399347
+            ],
+            [
+              112.5476564,
+              37.8399375
+            ],
+            [
+              112.5476564,
+              37.84034
+            ],
+            [
+              112.5492966,
+              37.8403434
+            ],
+            [
+              112.5495655,
+              37.8404456
+            ],
+            [
+              112.5509529,
+              37.8404484
+            ],
+            [
+              112.5509207,
+              37.8400162
+            ],
+            [
+              112.5501248,
+              37.8399426
+            ],
+            [
+              112.5500982,
+              37.8382943
+            ],
+            [
+              112.5463389,
+              37.8382737
+            ],
+            [
+              112.5463387,
+              37.8399347
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "street",
+          "geometry": [
+            [
+              112.5461937,
+              37.8381971
+            ],
+            [
+              112.5502649,
+              37.8382056
+            ],
+            [
+              112.5502649,
+              37.8380446
+            ],
+            [
+              112.5461937,
+              37.8380361
+            ],
+            [
+              112.5461937,
+              37.8381971
+            ]
+          ],
+          "name": "南内环街"
+        },
+        {
+          "kind": "street",
+          "geometry": [
+            [
+              112.5462365,
+              37.8404768
+            ],
+            [
+              112.5463709,
+              37.8404771
+            ],
+            [
+              112.5463712,
+              37.8381933
+            ],
+            [
+              112.5462368,
+              37.838193
+            ],
+            [
+              112.5462365,
+              37.8404768
+            ]
+          ],
+          "name": "新建南路"
+        },
+        {
+          "kind": "field",
+          "geometry": [
+            [
+              112.5491139,
+              37.8395083
+            ],
+            [
+              112.5491515,
+              37.8397838
+            ],
+            [
+              112.5493021,
+              37.8399494
+            ],
+            [
+              112.549501,
+              37.8400091
+            ],
+            [
+              112.5497323,
+              37.8400053
+            ],
+            [
+              112.5499151,
+              37.8399083
+            ],
+            [
+              112.5500603,
+              37.8397264
+            ],
+            [
+              112.5501088,
+              37.8394299
+            ],
+            [
+              112.5500658,
+              37.8392391
+            ],
+            [
+              112.549926,
+              37.8390736
+            ],
+            [
+              112.5497163,
+              37.8389842
+            ],
+            [
+              112.5494796,
+              37.8389837
+            ],
+            [
+              112.5492968,
+              37.8390638
+            ],
+            [
+              112.5491516,
+              37.8392076
+            ],
+            [
+              112.5491139,
+              37.8395083
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "green",
+          "geometry": [
+            [
+              112.5480975,
+              37.8389257
+            ],
+            [
+              112.5485816,
+              37.8389267
+            ],
+            [
+              112.5485816,
+              37.838592
+            ],
+            [
+              112.5480976,
+              37.838591
+            ],
+            [
+              112.5480975,
+              37.8389257
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.547834,
+              37.8393701
+            ],
+            [
+              112.5488128,
+              37.8393721
+            ],
+            [
+              112.5488128,
+              37.8391476
+            ],
+            [
+              112.547834,
+              37.8391455
+            ],
+            [
+              112.547834,
+              37.8393701
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5472478,
+              37.8389494
+            ],
+            [
+              112.5478663,
+              37.8389507
+            ],
+            [
+              112.5478663,
+              37.8387219
+            ],
+            [
+              112.5472478,
+              37.8387206
+            ],
+            [
+              112.5472478,
+              37.8389494
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5488397,
+              37.8387663
+            ],
+            [
+              112.5500658,
+              37.8387688
+            ],
+            [
+              112.5500659,
+              37.8384044
+            ],
+            [
+              112.5488398,
+              37.8384019
+            ],
+            [
+              112.5488397,
+              37.8387663
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5488558,
+              37.8390671
+            ],
+            [
+              112.5489849,
+              37.8390674
+            ],
+            [
+              112.5489849,
+              37.8387962
+            ],
+            [
+              112.5488558,
+              37.838796
+            ],
+            [
+              112.5488558,
+              37.8390671
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5483824,
+              37.8403669
+            ],
+            [
+              112.5486459,
+              37.8403675
+            ],
+            [
+              112.548646,
+              37.840037
+            ],
+            [
+              112.5483824,
+              37.8400364
+            ],
+            [
+              112.5483824,
+              37.8403669
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5486782,
+              37.8403591
+            ],
+            [
+              112.5491353,
+              37.84036
+            ],
+            [
+              112.5491353,
+              37.8400338
+            ],
+            [
+              112.5486782,
+              37.8400328
+            ],
+            [
+              112.5486782,
+              37.8403591
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5480329,
+              37.8398874
+            ],
+            [
+              112.5484524,
+              37.8398883
+            ],
+            [
+              112.5484524,
+              37.8397697
+            ],
+            [
+              112.5480329,
+              37.8397688
+            ],
+            [
+              112.5480329,
+              37.8398874
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5485922,
+              37.8398928
+            ],
+            [
+              112.548888,
+              37.8398934
+            ],
+            [
+              112.548888,
+              37.8397579
+            ],
+            [
+              112.5485922,
+              37.8397572
+            ],
+            [
+              112.5485922,
+              37.8398928
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5468229,
+              37.8394061
+            ],
+            [
+              112.5470111,
+              37.8394065
+            ],
+            [
+              112.5470112,
+              37.8387285
+            ],
+            [
+              112.5468229,
+              37.8387281
+            ],
+            [
+              112.5468229,
+              37.8394061
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5472315,
+              37.8399493
+            ],
+            [
+              112.5473284,
+              37.8399495
+            ],
+            [
+              112.5473284,
+              37.839619
+            ],
+            [
+              112.5472316,
+              37.8396188
+            ],
+            [
+              112.5472315,
+              37.8399493
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5472692,
+              37.8396231
+            ],
+            [
+              112.5474844,
+              37.8396236
+            ],
+            [
+              112.5474844,
+              37.8395007
+            ],
+            [
+              112.5472692,
+              37.8395002
+            ],
+            [
+              112.5472692,
+              37.8396231
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5464033,
+              37.8399263
+            ],
+            [
+              112.5471078,
+              37.8399278
+            ],
+            [
+              112.5471079,
+              37.8398007
+            ],
+            [
+              112.5464033,
+              37.8397992
+            ],
+            [
+              112.5464033,
+              37.8399263
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5464356,
+              37.8396637
+            ],
+            [
+              112.5465539,
+              37.839664
+            ],
+            [
+              112.546554,
+              37.8389182
+            ],
+            [
+              112.5464357,
+              37.838918
+            ],
+            [
+              112.5464356,
+              37.8396637
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5463981,
+              37.8384857
+            ],
+            [
+              112.5481675,
+              37.8384895
+            ],
+            [
+              112.5481675,
+              37.8383115
+            ],
+            [
+              112.5463981,
+              37.8383077
+            ],
+            [
+              112.5463981,
+              37.8384857
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5475758,
+              37.8396831
+            ],
+            [
+              112.5478286,
+              37.8396836
+            ],
+            [
+              112.5478286,
+              37.8394972
+            ],
+            [
+              112.5475758,
+              37.8394966
+            ],
+            [
+              112.5475758,
+              37.8396831
+            ]
+          ],
+          "name": ""
+        }
+      ],
+      "presets": [
+        [
+          "求真楼 · 体育场",
+          "yz-qz",
+          "yz-track"
+        ],
+        [
+          "北图 · 公寓西区",
+          "yz-lib",
+          "yz-west"
+        ],
+        [
+          "南门 · 升旗区",
+          "yz-gate",
+          "yz-flag"
+        ]
+      ],
+      "note": "迎泽公开资料能定位教学楼和操场。单栋公寓位置仍有缺口，区域点和待核楼栋已单独标注。",
+      "trackLoop": {
+        "name": "迎泽体育场一圈",
+        "accessNode": "fieldfront",
+        "evidence": "approx",
+        "approach": [
+          [
+            112.5490601,
+            37.8398302
+          ],
+          [
+            112.5491139,
+            37.8398685
+          ],
+          [
+            112.549173,
+            37.8398432
+          ],
+          [
+            112.5492268,
+            37.8397924
+          ]
+        ],
+        "ring": [
+          [
+            112.5492268,
+            37.8397924
+          ],
+          [
+            112.5493128,
+            37.8398816
+          ],
+          [
+            112.5494258,
+            37.8399412
+          ],
+          [
+            112.5495441,
+            37.8399668
+          ],
+          [
+            112.5496785,
+            37.8399671
+          ],
+          [
+            112.5497968,
+            37.8399377
+          ],
+          [
+            112.5499151,
+            37.8398659
+          ],
+          [
+            112.5500012,
+            37.8397559
+          ],
+          [
+            112.5500442,
+            37.8396458
+          ],
+          [
+            112.550055,
+            37.8395187
+          ],
+          [
+            112.5500496,
+            37.8393916
+          ],
+          [
+            112.5500335,
+            37.8392687
+          ],
+          [
+            112.5499851,
+            37.8391754
+          ],
+          [
+            112.5498991,
+            37.8391032
+          ],
+          [
+            112.5497754,
+            37.8390436
+          ],
+          [
+            112.5496571,
+            37.8390222
+          ],
+          [
+            112.5495173,
+            37.8390219
+          ],
+          [
+            112.5493882,
+            37.8390513
+          ],
+          [
+            112.549286,
+            37.8391062
+          ],
+          [
+            112.5492161,
+            37.839178
+          ],
+          [
+            112.5491731,
+            37.8392754
+          ],
+          [
+            112.5491623,
+            37.8393983
+          ],
+          [
+            112.5491623,
+            37.8395381
+          ],
+          [
+            112.549173,
+            37.8396822
+          ],
+          [
+            112.5492268,
+            37.8397924
+          ]
+        ],
+        "note": "环线按公开地图和航片概绘，入口连接待现场核对。轨迹里程按画线估算。"
+      }
+    },
+    {
+      "id": "wucheng",
+      "name": "坞城校区（北院与南院）",
+      "extent": [
+        [
+          112.5783096,
+          37.7931077
+        ],
+        [
+          112.5857456,
+          37.7848028
+        ]
+      ],
+      "nodes": {
+        "ngate": [
+          112.5807042,
+          37.7930206
+        ],
+        "nplaza": [
+          112.5807042,
+          37.7927917
+        ],
+        "arcwest": [
+          112.5802586,
+          37.7927914
+        ],
+        "nw": [
+          112.5799365,
+          37.7926385
+        ],
+        "yc": [
+          112.5794318,
+          37.7926381
+        ],
+        "nw_outer": [
+          112.5789862,
+          37.7926335
+        ],
+        "yc_s": [
+          112.5794641,
+          37.792087
+        ],
+        "nw_mid": [
+          112.5799366,
+          37.7920831
+        ],
+        "conference": [
+          112.5789863,
+          37.7914591
+        ],
+        "nw_bottom": [
+          112.5799366,
+          37.7914938
+        ],
+        "qdx": [
+          112.5807044,
+          37.7915028
+        ],
+        "science_n": [
+          112.5814827,
+          37.7926396
+        ],
+        "ne": [
+          112.5825617,
+          37.7926362
+        ],
+        "kexue": [
+          112.5820249,
+          37.79264
+        ],
+        "science_mid": [
+          112.5814881,
+          37.7920715
+        ],
+        "east_mid": [
+          112.5825672,
+          37.7920723
+        ],
+        "activity_top": [
+          112.5829751,
+          37.7921361
+        ],
+        "east_top": [
+          112.5842795,
+          37.7921582
+        ],
+        "clinic": [
+          112.5848216,
+          37.7921669
+        ],
+        "science_s": [
+          112.5814882,
+          37.7915077
+        ],
+        "east_s": [
+          112.5825727,
+          37.7910124
+        ],
+        "activity_s": [
+          112.5829753,
+          37.7910126
+        ],
+        "d7": [
+          112.5836516,
+          37.7910131
+        ],
+        "east_s2": [
+          112.5842796,
+          37.7910134
+        ],
+        "westgate": [
+          112.5788306,
+          37.7912003
+        ],
+        "gatefork": [
+          112.5794642,
+          37.7912136
+        ],
+        "plaza_w": [
+          112.5799421,
+          37.7909214
+        ],
+        "plaza_sq": [
+          112.5807152,
+          37.7909263
+        ],
+        "plaza_e": [
+          112.5815312,
+          37.7909353
+        ],
+        "oldlib": [
+          112.5807045,
+          37.7902648
+        ],
+        "tracknw": [
+          112.5799422,
+          37.7902558
+        ],
+        "trackne": [
+          112.5815313,
+          37.7902697
+        ],
+        "trackside": [
+          112.5799422,
+          37.7894417
+        ],
+        "tracksouthwest": [
+          112.5799423,
+          37.788899
+        ],
+        "westgym": [
+          112.5789437,
+          37.7888982
+        ],
+        "swim": [
+          112.5789381,
+          37.7902889
+        ],
+        "swim_n": [
+          112.5789488,
+          37.7905645
+        ],
+        "swim_ne": [
+          112.5794589,
+          37.7905734
+        ],
+        "trackeast": [
+          112.5815367,
+          37.7898118
+        ],
+        "trackturn": [
+          112.5815367,
+          37.7896634
+        ],
+        "track_see": [
+          112.5815368,
+          37.78932
+        ],
+        "campflag": [
+          112.5815313,
+          37.7901849
+        ],
+        "east_food": [
+          112.5825727,
+          37.7902068
+        ],
+        "d1e": [
+          112.5825835,
+          37.7896684
+        ],
+        "d2w": [
+          112.5815368,
+          37.7892394
+        ],
+        "d2e": [
+          112.5825836,
+          37.7892529
+        ],
+        "d3w": [
+          112.5815368,
+          37.7888663
+        ],
+        "d3e": [
+          112.5825836,
+          37.7888798
+        ],
+        "trach_se": [
+          112.5815422,
+          37.7884763
+        ],
+        "track_sw": [
+          112.5799424,
+          37.7884878
+        ],
+        "d6": [
+          112.579443,
+          37.7884874
+        ],
+        "d5": [
+          112.5807316,
+          37.7884799
+        ],
+        "d4": [
+          112.5819878,
+          37.7884723
+        ],
+        "d4east": [
+          112.5825837,
+          37.7884897
+        ],
+        "dorm_east1": [
+          112.5825888,
+          37.7907241
+        ],
+        "dorm_east2": [
+          112.5825727,
+          37.7904188
+        ],
+        "dorm_east3": [
+          112.5825781,
+          37.7900287
+        ],
+        "dorm_east4": [
+          112.5825889,
+          37.7896853
+        ],
+        "dorm_east5": [
+          112.5825943,
+          37.7892656
+        ],
+        "dorm_east6": [
+          112.5825836,
+          37.7888967
+        ],
+        "mixue": [
+          112.582825,
+          37.7908302
+        ],
+        "shen": [
+          112.5828196,
+          37.7904826
+        ],
+        "du": [
+          112.582809,
+          37.7901434
+        ],
+        "zhi": [
+          112.582809,
+          37.7898466
+        ],
+        "wu": [
+          112.5827929,
+          37.7894226
+        ],
+        "bx": [
+          112.5833782,
+          37.7884309
+        ],
+        "bxgate": [
+          112.583931,
+          37.7884566
+        ],
+        "east_walk": [
+          112.5839201,
+          37.7899321
+        ],
+        "libwest": [
+          112.5841778,
+          37.7900425
+        ],
+        "libfork": [
+          112.5846286,
+          37.790047
+        ],
+        "libeast": [
+          112.5851761,
+          37.7900346
+        ],
+        "east_path": [
+          112.5842797,
+          37.7901061
+        ],
+        "wcside": [
+          112.5787716,
+          37.7910816
+        ],
+        "ints_n": [
+          112.5787612,
+          37.78819
+        ],
+        "side_n": [
+          112.5787558,
+          37.7880628
+        ],
+        "side_s": [
+          112.5787397,
+          37.7879314
+        ],
+        "south_walk": [
+          112.5787077,
+          37.786706
+        ],
+        "south_sidegate": [
+          112.5786111,
+          37.7857477
+        ],
+        "bridge_n": [
+          112.5815476,
+          37.7882176
+        ],
+        "bridge_mid": [
+          112.5815476,
+          37.7880608
+        ],
+        "bridge_s": [
+          112.581553,
+          37.7877809
+        ],
+        "sd8e": [
+          112.5815531,
+          37.7876029
+        ],
+        "sd8mid": [
+          112.580474,
+          37.7875978
+        ],
+        "d9west": [
+          112.5799425,
+          37.7876059
+        ],
+        "sd9": [
+          112.57947,
+          37.7876055
+        ],
+        "southtop": [
+          112.5799532,
+          37.7879281
+        ],
+        "sd10": [
+          112.5799586,
+          37.7873261
+        ],
+        "sd11": [
+          112.5799801,
+          37.7869275
+        ],
+        "sd_junction": [
+          112.580415,
+          37.7869448
+        ],
+        "sd_turn": [
+          112.5803345,
+          37.7863512
+        ],
+        "li_junction": [
+          112.580356,
+          37.7863385
+        ],
+        "li_a": [
+          112.5799158,
+          37.7863678
+        ],
+        "li_nw": [
+          112.5794594,
+          37.7862318
+        ],
+        "li_w": [
+          112.5794863,
+          37.7856085
+        ],
+        "li_sw": [
+          112.5795508,
+          37.7851803
+        ],
+        "li_c": [
+          112.5800555,
+          37.7850832
+        ],
+        "li_se": [
+          112.5808232,
+          37.7850795
+        ],
+        "li_d": [
+          112.5810487,
+          37.7856182
+        ],
+        "li_e": [
+          112.5809788,
+          37.7860845
+        ],
+        "li_wgate": [
+          112.5788313,
+          37.7857097
+        ],
+        "li_wbend": [
+          112.5792232,
+          37.7856507
+        ]
+      },
+      "edges": [
+        {
+          "id": "ngate:nplaza",
+          "a": "ngate",
+          "b": "nplaza",
+          "name": "北门与育才路",
+          "evidence": "mapped",
+          "meters": 25.45
+        },
+        {
+          "id": "arcwest:nplaza",
+          "a": "nplaza",
+          "b": "arcwest",
+          "name": "北门与育才路",
+          "evidence": "mapped",
+          "meters": 39.15
+        },
+        {
+          "id": "arcwest:nw",
+          "a": "arcwest",
+          "b": "nw",
+          "name": "北门与育才路",
+          "evidence": "mapped",
+          "meters": 33.02
+        },
+        {
+          "id": "nw:yc",
+          "a": "nw",
+          "b": "yc",
+          "name": "北门与育才路",
+          "evidence": "mapped",
+          "meters": 44.35
+        },
+        {
+          "id": "nw_outer:yc",
+          "a": "yc",
+          "b": "nw_outer",
+          "name": "北门与育才路",
+          "evidence": "mapped",
+          "meters": 39.16
+        },
+        {
+          "id": "conference:nw_outer",
+          "a": "nw_outer",
+          "b": "conference",
+          "name": "北门与育才路",
+          "evidence": "mapped",
+          "meters": 130.59
+        },
+        {
+          "id": "nplaza:science_n",
+          "a": "nplaza",
+          "b": "science_n",
+          "name": "科学路北段",
+          "evidence": "mapped",
+          "meters": 70.47
+        },
+        {
+          "id": "kexue:science_n",
+          "a": "science_n",
+          "b": "kexue",
+          "name": "科学路北段",
+          "evidence": "mapped",
+          "meters": 47.64
+        },
+        {
+          "id": "kexue:ne",
+          "a": "kexue",
+          "b": "ne",
+          "name": "科学路北段",
+          "evidence": "mapped",
+          "meters": 47.17
+        },
+        {
+          "id": "east_mid:ne",
+          "a": "ne",
+          "b": "east_mid",
+          "name": "科学路北段",
+          "evidence": "mapped",
+          "meters": 62.7
+        },
+        {
+          "id": "nw:nw_mid",
+          "a": "nw",
+          "b": "nw_mid",
+          "name": "育才路、经世道",
+          "evidence": "mapped",
+          "meters": 61.76
+        },
+        {
+          "id": "nw_bottom:nw_mid",
+          "a": "nw_mid",
+          "b": "nw_bottom",
+          "name": "育才路、经世道",
+          "evidence": "mapped",
+          "meters": 65.53
+        },
+        {
+          "id": "nw_bottom:qdx",
+          "a": "nw_bottom",
+          "b": "qdx",
+          "name": "育才路、经世道",
+          "evidence": "mapped",
+          "meters": 67.48
+        },
+        {
+          "id": "qdx:science_s",
+          "a": "qdx",
+          "b": "science_s",
+          "name": "育才路、经世道",
+          "evidence": "mapped",
+          "meters": 68.88
+        },
+        {
+          "id": "nw_mid:yc_s",
+          "a": "nw_mid",
+          "b": "yc_s",
+          "name": "育才楼南侧步道",
+          "evidence": "mapped",
+          "meters": 41.52
+        },
+        {
+          "id": "nw_outer:yc_s",
+          "a": "yc_s",
+          "b": "nw_outer",
+          "name": "育才楼南侧步道",
+          "evidence": "mapped",
+          "meters": 73.87
+        },
+        {
+          "id": "science_mid:science_n",
+          "a": "science_n",
+          "b": "science_mid",
+          "name": "科学路",
+          "evidence": "mapped",
+          "meters": 63.17
+        },
+        {
+          "id": "science_mid:science_s",
+          "a": "science_mid",
+          "b": "science_s",
+          "name": "科学路",
+          "evidence": "mapped",
+          "meters": 62.69
+        },
+        {
+          "id": "plaza_e:science_s",
+          "a": "science_s",
+          "b": "plaza_e",
+          "name": "科学路",
+          "evidence": "mapped",
+          "meters": 63.76
+        },
+        {
+          "id": "east_mid:science_mid",
+          "a": "science_mid",
+          "b": "east_mid",
+          "name": "桐馨道",
+          "evidence": "mapped",
+          "meters": 94.82
+        },
+        {
+          "id": "activity_top:east_mid",
+          "a": "east_mid",
+          "b": "activity_top",
+          "name": "桐馨道",
+          "evidence": "mapped",
+          "meters": 36.54
+        },
+        {
+          "id": "activity_top:east_top",
+          "a": "activity_top",
+          "b": "east_top",
+          "name": "桐馨道",
+          "evidence": "mapped",
+          "meters": 114.64
+        },
+        {
+          "id": "clinic:east_top",
+          "a": "east_top",
+          "b": "clinic",
+          "name": "桐馨道",
+          "evidence": "mapped",
+          "meters": 47.64
+        },
+        {
+          "id": "east_mid:east_s",
+          "a": "east_mid",
+          "b": "east_s",
+          "name": "励志路",
+          "evidence": "mapped",
+          "meters": 117.86
+        },
+        {
+          "id": "dorm_east1:east_s",
+          "a": "east_s",
+          "b": "dorm_east1",
+          "name": "励志路",
+          "evidence": "mapped",
+          "meters": 32.09
+        },
+        {
+          "id": "dorm_east1:dorm_east2",
+          "a": "dorm_east1",
+          "b": "dorm_east2",
+          "name": "励志路",
+          "evidence": "mapped",
+          "meters": 33.98
+        },
+        {
+          "id": "dorm_east2:east_food",
+          "a": "dorm_east2",
+          "b": "east_food",
+          "name": "励志路",
+          "evidence": "mapped",
+          "meters": 23.57
+        },
+        {
+          "id": "dorm_east3:east_food",
+          "a": "east_food",
+          "b": "dorm_east3",
+          "name": "励志路",
+          "evidence": "mapped",
+          "meters": 19.81
+        },
+        {
+          "id": "dorm_east3:dorm_east4",
+          "a": "dorm_east3",
+          "b": "dorm_east4",
+          "name": "励志路",
+          "evidence": "mapped",
+          "meters": 38.2
+        },
+        {
+          "id": "dorm_east4:dorm_east5",
+          "a": "dorm_east4",
+          "b": "dorm_east5",
+          "name": "励志路",
+          "evidence": "mapped",
+          "meters": 46.67
+        },
+        {
+          "id": "dorm_east5:dorm_east6",
+          "a": "dorm_east5",
+          "b": "dorm_east6",
+          "name": "励志路",
+          "evidence": "mapped",
+          "meters": 41.03
+        },
+        {
+          "id": "d4east:dorm_east6",
+          "a": "dorm_east6",
+          "b": "d4east",
+          "name": "励志路",
+          "evidence": "mapped",
+          "meters": 45.26
+        },
+        {
+          "id": "activity_s:east_s",
+          "a": "east_s",
+          "b": "activity_s",
+          "name": "云槐道、明德路",
+          "evidence": "mapped",
+          "meters": 35.38
+        },
+        {
+          "id": "activity_s:d7",
+          "a": "activity_s",
+          "b": "d7",
+          "name": "云槐道、明德路",
+          "evidence": "mapped",
+          "meters": 59.43
+        },
+        {
+          "id": "d7:east_s2",
+          "a": "d7",
+          "b": "east_s2",
+          "name": "云槐道、明德路",
+          "evidence": "mapped",
+          "meters": 55.18
+        },
+        {
+          "id": "east_path:east_s2",
+          "a": "east_s2",
+          "b": "east_path",
+          "name": "云槐道、明德路",
+          "evidence": "mapped",
+          "meters": 100.89
+        },
+        {
+          "id": "east_s2:east_top",
+          "a": "east_top",
+          "b": "east_s2",
+          "name": "明德路",
+          "evidence": "mapped",
+          "meters": 127.3
+        },
+        {
+          "id": "gatefork:westgate",
+          "a": "westgate",
+          "b": "gatefork",
+          "name": "北院西门",
+          "evidence": "mapped",
+          "meters": 55.7
+        },
+        {
+          "id": "gatefork:nw_bottom",
+          "a": "gatefork",
+          "b": "nw_bottom",
+          "name": "北院西门",
+          "evidence": "mapped",
+          "meters": 51.9
+        },
+        {
+          "id": "gatefork:plaza_w",
+          "a": "gatefork",
+          "b": "plaza_w",
+          "name": "济民道",
+          "evidence": "mapped",
+          "meters": 53.1
+        },
+        {
+          "id": "plaza_sq:plaza_w",
+          "a": "plaza_w",
+          "b": "plaza_sq",
+          "name": "济民道",
+          "evidence": "mapped",
+          "meters": 67.94
+        },
+        {
+          "id": "plaza_e:plaza_sq",
+          "a": "plaza_sq",
+          "b": "plaza_e",
+          "name": "济民道",
+          "evidence": "mapped",
+          "meters": 71.71
+        },
+        {
+          "id": "east_s:plaza_e",
+          "a": "plaza_e",
+          "b": "east_s",
+          "name": "济民道",
+          "evidence": "mapped",
+          "meters": 91.92
+        },
+        {
+          "id": "gatefork:swim_ne",
+          "a": "gatefork",
+          "b": "swim_ne",
+          "name": "北院西侧通道",
+          "evidence": "mapped",
+          "meters": 71.19
+        },
+        {
+          "id": "swim_n:swim_ne",
+          "a": "swim_ne",
+          "b": "swim_n",
+          "name": "北院西侧通道",
+          "evidence": "mapped",
+          "meters": 44.83
+        },
+        {
+          "id": "swim:swim_n",
+          "a": "swim_n",
+          "b": "swim",
+          "name": "北院西侧通道",
+          "evidence": "mapped",
+          "meters": 30.66
+        },
+        {
+          "id": "swim:westgym",
+          "a": "swim",
+          "b": "westgym",
+          "name": "北院西侧通道",
+          "evidence": "mapped",
+          "meters": 154.64
+        },
+        {
+          "id": "tracksouthwest:westgym",
+          "a": "westgym",
+          "b": "tracksouthwest",
+          "name": "北院西侧通道",
+          "evidence": "mapped",
+          "meters": 87.75
+        },
+        {
+          "id": "plaza_w:tracknw",
+          "a": "plaza_w",
+          "b": "tracknw",
+          "name": "体育场西侧与宿舍南侧路",
+          "evidence": "mapped",
+          "meters": 74.01
+        },
+        {
+          "id": "tracknw:trackside",
+          "a": "tracknw",
+          "b": "trackside",
+          "name": "体育场西侧与宿舍南侧路",
+          "evidence": "mapped",
+          "meters": 90.52
+        },
+        {
+          "id": "trackside:tracksouthwest",
+          "a": "trackside",
+          "b": "tracksouthwest",
+          "name": "体育场西侧与宿舍南侧路",
+          "evidence": "mapped",
+          "meters": 60.35
+        },
+        {
+          "id": "track_sw:tracksouthwest",
+          "a": "tracksouthwest",
+          "b": "track_sw",
+          "name": "体育场西侧与宿舍南侧路",
+          "evidence": "mapped",
+          "meters": 45.72
+        },
+        {
+          "id": "d5:track_sw",
+          "a": "track_sw",
+          "b": "d5",
+          "name": "体育场西侧与宿舍南侧路",
+          "evidence": "mapped",
+          "meters": 69.36
+        },
+        {
+          "id": "d5:trach_se",
+          "a": "d5",
+          "b": "trach_se",
+          "name": "体育场西侧与宿舍南侧路",
+          "evidence": "mapped",
+          "meters": 71.23
+        },
+        {
+          "id": "d4:trach_se",
+          "a": "trach_se",
+          "b": "d4",
+          "name": "体育场西侧与宿舍南侧路",
+          "evidence": "mapped",
+          "meters": 39.16
+        },
+        {
+          "id": "d4:d4east",
+          "a": "d4",
+          "b": "d4east",
+          "name": "体育场西侧与宿舍南侧路",
+          "evidence": "mapped",
+          "meters": 52.4
+        },
+        {
+          "id": "oldlib:tracknw",
+          "a": "tracknw",
+          "b": "oldlib",
+          "name": "操场北侧路",
+          "evidence": "mapped",
+          "meters": 66.99
+        },
+        {
+          "id": "oldlib:trackne",
+          "a": "oldlib",
+          "b": "trackne",
+          "name": "操场北侧路",
+          "evidence": "mapped",
+          "meters": 72.66
+        },
+        {
+          "id": "east_food:trackne",
+          "a": "trackne",
+          "b": "east_food",
+          "name": "操场北侧路",
+          "evidence": "mapped",
+          "meters": 91.78
+        },
+        {
+          "id": "plaza_e:trackne",
+          "a": "plaza_e",
+          "b": "trackne",
+          "name": "科学路与操场北侧连接",
+          "evidence": "mapped",
+          "meters": 74.01
+        },
+        {
+          "id": "campflag:trackne",
+          "a": "trackne",
+          "b": "campflag",
+          "name": "科学路南段（体育场东侧）",
+          "evidence": "mapped",
+          "meters": 9.43
+        },
+        {
+          "id": "campflag:trackeast",
+          "a": "campflag",
+          "b": "trackeast",
+          "name": "科学路南段（体育场东侧）",
+          "evidence": "mapped",
+          "meters": 41.49
+        },
+        {
+          "id": "trackeast:trackturn",
+          "a": "trackeast",
+          "b": "trackturn",
+          "name": "科学路南段（体育场东侧）",
+          "evidence": "mapped",
+          "meters": 16.5
+        },
+        {
+          "id": "track_see:trackturn",
+          "a": "trackturn",
+          "b": "track_see",
+          "name": "科学路南段（体育场东侧）",
+          "evidence": "mapped",
+          "meters": 38.18
+        },
+        {
+          "id": "d2w:track_see",
+          "a": "track_see",
+          "b": "d2w",
+          "name": "科学路南段（体育场东侧）",
+          "evidence": "mapped",
+          "meters": 8.96
+        },
+        {
+          "id": "d2w:d3w",
+          "a": "d2w",
+          "b": "d3w",
+          "name": "科学路南段（体育场东侧）",
+          "evidence": "mapped",
+          "meters": 41.49
+        },
+        {
+          "id": "d3w:trach_se",
+          "a": "d3w",
+          "b": "trach_se",
+          "name": "科学路南段（体育场东侧）",
+          "evidence": "mapped",
+          "meters": 43.37
+        },
+        {
+          "id": "d1e:trackturn",
+          "a": "trackturn",
+          "b": "d1e",
+          "name": "1号公寓北侧",
+          "evidence": "mapped",
+          "meters": 91.99
+        },
+        {
+          "id": "d1e:dorm_east4",
+          "a": "d1e",
+          "b": "dorm_east4",
+          "name": "1号公寓北侧",
+          "evidence": "mapped",
+          "meters": 1.94
+        },
+        {
+          "id": "d2e:d2w",
+          "a": "d2w",
+          "b": "d2e",
+          "name": "2号公寓北侧",
+          "evidence": "mapped",
+          "meters": 92.0
+        },
+        {
+          "id": "d2e:dorm_east5",
+          "a": "d2e",
+          "b": "dorm_east5",
+          "name": "2号公寓北侧",
+          "evidence": "mapped",
+          "meters": 1.7
+        },
+        {
+          "id": "d3e:d3w",
+          "a": "d3w",
+          "b": "d3e",
+          "name": "3号公寓北侧",
+          "evidence": "mapped",
+          "meters": 92.0
+        },
+        {
+          "id": "d3e:dorm_east6",
+          "a": "d3e",
+          "b": "dorm_east6",
+          "name": "3号公寓北侧",
+          "evidence": "mapped",
+          "meters": 1.88
+        },
+        {
+          "id": "d6:tracksouthwest",
+          "a": "tracksouthwest",
+          "b": "d6",
+          "name": "6号公寓北侧短接",
+          "evidence": "approx",
+          "meters": 63.4
+        },
+        {
+          "id": "d6:track_sw",
+          "a": "d6",
+          "b": "track_sw",
+          "name": "6号公寓北侧步道",
+          "evidence": "mapped",
+          "meters": 43.88
+        },
+        {
+          "id": "dorm_east1:mixue",
+          "a": "dorm_east1",
+          "b": "mixue",
+          "name": "敏行楼接入口",
+          "evidence": "approx",
+          "meters": 23.87
+        },
+        {
+          "id": "dorm_east2:shen",
+          "a": "dorm_east2",
+          "b": "shen",
+          "name": "慎行楼接入口",
+          "evidence": "approx",
+          "meters": 22.83
+        },
+        {
+          "id": "dorm_east3:du",
+          "a": "dorm_east3",
+          "b": "du",
+          "name": "笃行楼接入口",
+          "evidence": "approx",
+          "meters": 23.97
+        },
+        {
+          "id": "dorm_east4:zhi",
+          "a": "dorm_east4",
+          "b": "zhi",
+          "name": "知行楼接入口",
+          "evidence": "approx",
+          "meters": 26.38
+        },
+        {
+          "id": "dorm_east5:wu",
+          "a": "dorm_east5",
+          "b": "wu",
+          "name": "悟行楼接入口",
+          "evidence": "approx",
+          "meters": 24.68
+        },
+        {
+          "id": "bx:d4east",
+          "a": "d4east",
+          "b": "bx",
+          "name": "博学楼至明德路外侧",
+          "evidence": "approx",
+          "meters": 70.12
+        },
+        {
+          "id": "bx:bxgate",
+          "a": "bx",
+          "b": "bxgate",
+          "name": "博学楼至明德路外侧",
+          "evidence": "approx",
+          "meters": 48.66
+        },
+        {
+          "id": "bxgate:east_walk",
+          "a": "bxgate",
+          "b": "east_walk",
+          "name": "博学楼至明德路外侧",
+          "evidence": "approx",
+          "meters": 164.07
+        },
+        {
+          "id": "east_path:east_walk",
+          "a": "east_walk",
+          "b": "east_path",
+          "name": "博学楼至明德路外侧",
+          "evidence": "approx",
+          "meters": 37.05
+        },
+        {
+          "id": "east_walk:libwest",
+          "a": "east_walk",
+          "b": "libwest",
+          "name": "图书馆外部道路",
+          "evidence": "approx",
+          "meters": 25.76
+        },
+        {
+          "id": "libfork:libwest",
+          "a": "libwest",
+          "b": "libfork",
+          "name": "图书馆外部道路",
+          "evidence": "approx",
+          "meters": 39.62
+        },
+        {
+          "id": "libeast:libfork",
+          "a": "libfork",
+          "b": "libeast",
+          "name": "图书馆外部道路",
+          "evidence": "approx",
+          "meters": 48.13
+        },
+        {
+          "id": "wcside:westgate",
+          "a": "westgate",
+          "b": "wcside",
+          "name": "坞城路西门之间人行道 · 晋阳街路口过街",
+          "evidence": "approx",
+          "meters": 14.18
+        },
+        {
+          "id": "ints_n:wcside",
+          "a": "wcside",
+          "b": "ints_n",
+          "name": "坞城路西门之间人行道 · 晋阳街路口过街",
+          "evidence": "approx",
+          "meters": 321.53
+        },
+        {
+          "id": "ints_n:side_n",
+          "a": "ints_n",
+          "b": "side_n",
+          "name": "坞城路西门之间人行道 · 晋阳街路口过街",
+          "evidence": "approx",
+          "meters": 14.15
+        },
+        {
+          "id": "side_n:side_s",
+          "a": "side_n",
+          "b": "side_s",
+          "name": "坞城路西门之间人行道 · 晋阳街路口过街",
+          "evidence": "approx",
+          "meters": 14.68
+        },
+        {
+          "id": "side_s:south_walk",
+          "a": "side_s",
+          "b": "south_walk",
+          "name": "坞城路西门之间人行道 · 晋阳街路口过街",
+          "evidence": "approx",
+          "meters": 136.29
+        },
+        {
+          "id": "south_sidegate:south_walk",
+          "a": "south_walk",
+          "b": "south_sidegate",
+          "name": "坞城路西门之间人行道 · 晋阳街路口过街",
+          "evidence": "approx",
+          "meters": 106.9
+        },
+        {
+          "id": "li_wgate:south_sidegate",
+          "a": "south_sidegate",
+          "b": "li_wgate",
+          "name": "坞城路西门之间人行道 · 晋阳街路口过街",
+          "evidence": "approx",
+          "meters": 19.81
+        },
+        {
+          "id": "bridge_n:trach_se",
+          "a": "trach_se",
+          "b": "bridge_n",
+          "name": "晋阳街人行连接（现场确认开放）",
+          "evidence": "approx",
+          "meters": 28.77
+        },
+        {
+          "id": "bridge_mid:bridge_n",
+          "a": "bridge_n",
+          "b": "bridge_mid",
+          "name": "晋阳街人行连接（现场确认开放）",
+          "evidence": "approx",
+          "meters": 17.44
+        },
+        {
+          "id": "bridge_mid:bridge_s",
+          "a": "bridge_mid",
+          "b": "bridge_s",
+          "name": "晋阳街人行连接（现场确认开放）",
+          "evidence": "approx",
+          "meters": 31.13
+        },
+        {
+          "id": "bridge_s:sd8e",
+          "a": "bridge_s",
+          "b": "sd8e",
+          "name": "晋阳街人行连接（现场确认开放）",
+          "evidence": "approx",
+          "meters": 19.79
+        },
+        {
+          "id": "sd8e:sd_junction",
+          "a": "sd8e",
+          "b": "sd_junction",
+          "name": "晋阳街人行连接（现场确认开放）",
+          "evidence": "approx",
+          "meters": 123.92
+        },
+        {
+          "id": "sd8e:sd8mid",
+          "a": "sd8e",
+          "b": "sd8mid",
+          "name": "南院宿舍北侧步道",
+          "evidence": "approx",
+          "meters": 94.83
+        },
+        {
+          "id": "d9west:sd8mid",
+          "a": "sd8mid",
+          "b": "d9west",
+          "name": "南院宿舍北侧步道",
+          "evidence": "approx",
+          "meters": 46.71
+        },
+        {
+          "id": "d9west:sd9",
+          "a": "d9west",
+          "b": "sd9",
+          "name": "南院宿舍北侧步道",
+          "evidence": "approx",
+          "meters": 41.52
+        },
+        {
+          "id": "side_s:southtop",
+          "a": "side_s",
+          "b": "southtop",
+          "name": "晋阳街南侧与南院公寓路",
+          "evidence": "approx",
+          "meters": 106.64
+        },
+        {
+          "id": "d9west:southtop",
+          "a": "southtop",
+          "b": "d9west",
+          "name": "晋阳街南侧与南院公寓路",
+          "evidence": "approx",
+          "meters": 35.84
+        },
+        {
+          "id": "d9west:sd10",
+          "a": "d9west",
+          "b": "sd10",
+          "name": "晋阳街南侧与南院公寓路",
+          "evidence": "approx",
+          "meters": 31.14
+        },
+        {
+          "id": "sd10:sd11",
+          "a": "sd10",
+          "b": "sd11",
+          "name": "晋阳街南侧与南院公寓路",
+          "evidence": "approx",
+          "meters": 44.36
+        },
+        {
+          "id": "sd11:sd_junction",
+          "a": "sd11",
+          "b": "sd_junction",
+          "name": "晋阳街南侧与南院公寓路",
+          "evidence": "approx",
+          "meters": 38.27
+        },
+        {
+          "id": "sd_junction:sd_turn",
+          "a": "sd_junction",
+          "b": "sd_turn",
+          "name": "南院步道",
+          "evidence": "mapped",
+          "meters": 66.38
+        },
+        {
+          "id": "li_junction:sd_turn",
+          "a": "sd_turn",
+          "b": "li_junction",
+          "name": "南院步道",
+          "evidence": "mapped",
+          "meters": 2.36
+        },
+        {
+          "id": "li_a:li_junction",
+          "a": "li_junction",
+          "b": "li_a",
+          "name": "兴晋道、理财道",
+          "evidence": "mapped",
+          "meters": 38.82
+        },
+        {
+          "id": "li_a:li_nw",
+          "a": "li_a",
+          "b": "li_nw",
+          "name": "兴晋道、理财道",
+          "evidence": "mapped",
+          "meters": 42.86
+        },
+        {
+          "id": "li_nw:li_w",
+          "a": "li_nw",
+          "b": "li_w",
+          "name": "兴晋道、理财道",
+          "evidence": "mapped",
+          "meters": 69.35
+        },
+        {
+          "id": "li_sw:li_w",
+          "a": "li_w",
+          "b": "li_sw",
+          "name": "兴晋道、理财道",
+          "evidence": "mapped",
+          "meters": 47.95
+        },
+        {
+          "id": "li_c:li_sw",
+          "a": "li_sw",
+          "b": "li_c",
+          "name": "兴晋道、理财道",
+          "evidence": "mapped",
+          "meters": 45.65
+        },
+        {
+          "id": "li_c:li_se",
+          "a": "li_c",
+          "b": "li_se",
+          "name": "兴晋道、理财道",
+          "evidence": "mapped",
+          "meters": 67.47
+        },
+        {
+          "id": "li_d:li_se",
+          "a": "li_se",
+          "b": "li_d",
+          "name": "兴晋道、理财道",
+          "evidence": "mapped",
+          "meters": 63.09
+        },
+        {
+          "id": "li_d:li_e",
+          "a": "li_d",
+          "b": "li_e",
+          "name": "兴晋道、理财道",
+          "evidence": "mapped",
+          "meters": 52.21
+        },
+        {
+          "id": "li_e:li_junction",
+          "a": "li_e",
+          "b": "li_junction",
+          "name": "兴晋道、理财道",
+          "evidence": "mapped",
+          "meters": 61.59
+        },
+        {
+          "id": "li_wbend:li_wgate",
+          "a": "li_wgate",
+          "b": "li_wbend",
+          "name": "立信楼南院西门路",
+          "evidence": "mapped",
+          "meters": 35.06
+        },
+        {
+          "id": "li_w:li_wbend",
+          "a": "li_wbend",
+          "b": "li_w",
+          "name": "立信楼南院西门路",
+          "evidence": "mapped",
+          "meters": 23.59
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "wc-xd",
+          "name": "修德楼（综合教学主楼）",
+          "kind": "teaching",
+          "accessNode": "qdx",
+          "position": [
+            112.5807151,
+            37.7920074
+          ],
+          "evidence": "located",
+          "sources": [
+            "teach",
+            "wcplan",
+            "amap",
+            "imagery"
+          ],
+          "note": "教学主楼南侧经世道。"
+        },
+        {
+          "id": "wc-kx",
+          "name": "科学楼",
+          "kind": "teaching",
+          "accessNode": "kexue",
+          "position": [
+            112.5819927,
+            37.7924195
+          ],
+          "evidence": "located",
+          "sources": [
+            "teach",
+            "wcplan",
+            "imagery"
+          ],
+          "note": "建筑北侧道路。"
+        },
+        {
+          "id": "wc-yc",
+          "name": "育才楼",
+          "kind": "teaching",
+          "accessNode": "yc",
+          "position": [
+            112.5794157,
+            37.7924091
+          ],
+          "evidence": "located",
+          "sources": [
+            "wcplan",
+            "wifisite",
+            "amap"
+          ],
+          "note": "育才楼北侧道路。"
+        },
+        {
+          "id": "wc-bx",
+          "name": "博学楼",
+          "kind": "teaching",
+          "accessNode": "bx",
+          "position": [
+            112.583405,
+            37.7885496
+          ],
+          "evidence": "located",
+          "sources": [
+            "teach",
+            "osm",
+            "imagery"
+          ],
+          "note": "经博学楼南侧道路；临近球场改造，出入口需核。"
+        },
+        {
+          "id": "wc-activity",
+          "name": "学生活动中心",
+          "kind": "teaching",
+          "accessNode": "activity_s",
+          "position": [
+            112.5830772,
+            37.791691
+          ],
+          "evidence": "located",
+          "sources": [
+            "teach",
+            "wcplan",
+            "amap"
+          ],
+          "note": "学生活动中心南侧云槐道。"
+        },
+        {
+          "id": "wc-lx",
+          "name": "立信楼",
+          "kind": "teaching",
+          "accessNode": "li_w",
+          "position": [
+            112.5800339,
+            37.785787
+          ],
+          "evidence": "located",
+          "sources": [
+            "teach",
+            "wc2024",
+            "osm"
+          ],
+          "note": "立信楼西侧入口附近。"
+        },
+        {
+          "id": "wc-lxa",
+          "name": "立信楼 A 区",
+          "kind": "teaching",
+          "accessNode": "li_a",
+          "position": [
+            112.5799963,
+            37.7862152
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "teach",
+            "wc2024"
+          ],
+          "note": "按教学实验楼 A 区相对位置，使用靠北侧外路。"
+        },
+        {
+          "id": "wc-lxc",
+          "name": "立信楼 C 区",
+          "kind": "teaching",
+          "accessNode": "li_c",
+          "position": [
+            112.5800394,
+            37.7852909
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "teach",
+            "wc2024"
+          ],
+          "note": "使用 C 区南侧外路。"
+        },
+        {
+          "id": "wc-lxd",
+          "name": "立信楼 D 区",
+          "kind": "teaching",
+          "accessNode": "li_d",
+          "position": [
+            112.5807534,
+            37.7856137
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "teach",
+            "wc2024"
+          ],
+          "note": "使用 D 区东侧外路。"
+        },
+        {
+          "id": "wc-lib",
+          "name": "图书馆西馆",
+          "kind": "landmark",
+          "accessNode": "libwest",
+          "position": [
+            112.5841295,
+            37.7895676
+          ],
+          "evidence": "located",
+          "sources": [
+            "osm",
+            "imagery"
+          ],
+          "note": "图书馆西馆外部道路，开放情况需现场确认。"
+        },
+        {
+          "id": "wc-libe",
+          "name": "图书馆东馆",
+          "kind": "landmark",
+          "accessNode": "libeast",
+          "position": [
+            112.5852298,
+            37.7895513
+          ],
+          "evidence": "located",
+          "sources": [
+            "osm",
+            "imagery"
+          ],
+          "note": "图书馆东馆外部道路，开放情况需现场确认。"
+        },
+        {
+          "id": "wc-oldlib",
+          "name": "旧图书馆建筑一带",
+          "kind": "landmark",
+          "accessNode": "oldlib",
+          "position": [
+            112.5806991,
+            37.7906634
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "imagery"
+          ],
+          "note": "教务部旧图标作图书馆；现名和用途待核。"
+        },
+        {
+          "id": "wc-ntrack",
+          "name": "北院体育场（主操场）",
+          "kind": "sport",
+          "accessNode": "trackeast",
+          "position": [
+            112.5807207,
+            37.7895144
+          ],
+          "evidence": "located",
+          "sources": [
+            "wcplan",
+            "wcflag",
+            "imagery"
+          ],
+          "note": "规划经过操场东侧校内道路。"
+        },
+        {
+          "id": "wc-flag",
+          "name": "主操场升旗区（旗杆附近）",
+          "kind": "landmark",
+          "accessNode": "campflag",
+          "position": [
+            112.5812038,
+            37.7901423
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcflag",
+            "imagery"
+          ],
+          "note": "学校确认体育场内升旗；以操场东北侧道路作为到场参考，旗杆杆基待核。"
+        },
+        {
+          "id": "wc-sport",
+          "name": "体育馆",
+          "kind": "sport",
+          "accessNode": "westgym",
+          "position": [
+            112.5794966,
+            37.7894159
+          ],
+          "evidence": "located",
+          "sources": [
+            "teach",
+            "wcplan",
+            "osm"
+          ],
+          "note": "体育馆南侧外路。"
+        },
+        {
+          "id": "wc-swim",
+          "name": "游泳馆",
+          "kind": "sport",
+          "accessNode": "swim",
+          "position": [
+            112.579271,
+            37.7900602
+          ],
+          "evidence": "located",
+          "sources": [
+            "teach",
+            "wcplan",
+            "amap"
+          ],
+          "note": "游泳馆西侧外路。"
+        },
+        {
+          "id": "wc-southsport",
+          "name": "南院球场区域",
+          "kind": "sport",
+          "accessNode": "li_c",
+          "position": [
+            112.5804528,
+            37.7849775
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "osm"
+          ],
+          "note": "南院球场靠立信楼南侧，开放范围待核。"
+        },
+        {
+          "id": "wc-northgate",
+          "name": "坞城北院北门",
+          "kind": "landmark",
+          "accessNode": "ngate",
+          "position": [
+            112.5807042,
+            37.7930206
+          ],
+          "evidence": "located",
+          "sources": [
+            "wcplan",
+            "osm",
+            "amap"
+          ],
+          "note": "南中环街侧。"
+        },
+        {
+          "id": "wc-westgate",
+          "name": "坞城北院西门",
+          "kind": "landmark",
+          "accessNode": "westgate",
+          "position": [
+            112.5788306,
+            37.7912003
+          ],
+          "evidence": "located",
+          "sources": [
+            "wcplan",
+            "osm",
+            "imagery"
+          ],
+          "note": "坞城路侧。"
+        },
+        {
+          "id": "wc-southwestgate",
+          "name": "坞城南院西门",
+          "kind": "landmark",
+          "accessNode": "li_wgate",
+          "position": [
+            112.5788313,
+            37.7857097
+          ],
+          "evidence": "located",
+          "sources": [
+            "wc2024",
+            "amap",
+            "imagery"
+          ],
+          "note": "坞城南路侧立信楼入口方向。"
+        },
+        {
+          "id": "wc-plaza",
+          "name": "修德楼南广场",
+          "kind": "landmark",
+          "accessNode": "plaza_sq",
+          "position": [
+            112.5807044,
+            37.79124
+          ],
+          "evidence": "located",
+          "sources": [
+            "wcplan",
+            "osm",
+            "imagery"
+          ],
+          "note": "使用济民道上的路标点。"
+        },
+        {
+          "id": "wc-conference",
+          "name": "国际学术交流中心",
+          "kind": "landmark",
+          "accessNode": "conference",
+          "position": [
+            112.5793997,
+            37.7917477
+          ],
+          "evidence": "located",
+          "sources": [
+            "wcplan",
+            "osm",
+            "imagery"
+          ],
+          "note": "建筑西侧外路。"
+        },
+        {
+          "id": "wc-mx",
+          "name": "敏行楼",
+          "kind": "teaching",
+          "accessNode": "mixue",
+          "position": [
+            112.5829485,
+            37.7907158
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "teach",
+            "imagery"
+          ],
+          "note": "依据官方旧图报告厅、法庭位置；楼牌待复核。"
+        },
+        {
+          "id": "wc-sx",
+          "name": "慎行楼",
+          "kind": "teaching",
+          "accessNode": "shen",
+          "position": [
+            112.5829431,
+            37.7903936
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "teach",
+            "imagery"
+          ],
+          "note": "依据旧教室 SJ17–19 与新旧对照表；楼牌待复核。"
+        },
+        {
+          "id": "wc-dx",
+          "name": "笃行楼",
+          "kind": "teaching",
+          "accessNode": "du",
+          "position": [
+            112.5829324,
+            37.7900926
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "teach",
+            "imagery"
+          ],
+          "note": "依据旧教室 SJ14–16 与新旧对照表；楼牌待复核。"
+        },
+        {
+          "id": "wc-zx",
+          "name": "知行楼",
+          "kind": "teaching",
+          "accessNode": "zhi",
+          "position": [
+            112.5829271,
+            37.7897958
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "teach",
+            "imagery"
+          ],
+          "note": "依据旧教室 SJ11–13 与新旧对照表；楼牌待复核。"
+        },
+        {
+          "id": "wc-wx",
+          "name": "悟行楼",
+          "kind": "teaching",
+          "accessNode": "wu",
+          "position": [
+            112.5829164,
+            37.7894057
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "teach",
+            "imagery"
+          ],
+          "note": "依据旧教室 SJ08–10 与新旧对照表；楼牌待复核。"
+        },
+        {
+          "id": "wc-d1",
+          "name": "1号学生公寓",
+          "kind": "dorm",
+          "accessNode": "trackturn",
+          "position": [
+            112.5820092,
+            37.7894899
+          ],
+          "evidence": "located",
+          "sources": [
+            "wcplan",
+            "osm",
+            "amap"
+          ],
+          "note": "楼外相邻道路。"
+        },
+        {
+          "id": "wc-d2",
+          "name": "2号学生公寓",
+          "kind": "dorm",
+          "accessNode": "d2w",
+          "position": [
+            112.5820092,
+            37.7890659
+          ],
+          "evidence": "located",
+          "sources": [
+            "wcplan",
+            "osm",
+            "imagery"
+          ],
+          "note": "楼外相邻道路。"
+        },
+        {
+          "id": "wc-d3",
+          "name": "3号学生公寓",
+          "kind": "dorm",
+          "accessNode": "d3w",
+          "position": [
+            112.5820093,
+            37.7886801
+          ],
+          "evidence": "located",
+          "sources": [
+            "wcplan",
+            "osm",
+            "amap"
+          ],
+          "note": "楼外相邻道路。"
+        },
+        {
+          "id": "wc-d4",
+          "name": "4号学生公寓",
+          "kind": "dorm",
+          "accessNode": "d4",
+          "position": [
+            112.5820147,
+            37.7883367
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "imagery"
+          ],
+          "note": "候选到达点为楼外道路；请核对楼号和门口。"
+        },
+        {
+          "id": "wc-d5",
+          "name": "5号学生公寓",
+          "kind": "dorm",
+          "accessNode": "d5",
+          "position": [
+            112.580694,
+            37.7883484
+          ],
+          "evidence": "located",
+          "sources": [
+            "wcplan",
+            "amap",
+            "imagery"
+          ],
+          "note": "楼外相邻道路。"
+        },
+        {
+          "id": "wc-d6",
+          "name": "6号学生公寓",
+          "kind": "dorm",
+          "accessNode": "d6",
+          "position": [
+            112.5794753,
+            37.7883475
+          ],
+          "evidence": "located",
+          "sources": [
+            "wcplan",
+            "amap",
+            "imagery"
+          ],
+          "note": "楼外相邻道路。"
+        },
+        {
+          "id": "wc-d7",
+          "name": "7号学生公寓",
+          "kind": "dorm",
+          "accessNode": "d7",
+          "position": [
+            112.5838234,
+            37.7911955
+          ],
+          "evidence": "located",
+          "sources": [
+            "wcplan",
+            "amap",
+            "imagery"
+          ],
+          "note": "楼外相邻道路。"
+        },
+        {
+          "id": "wc-d8",
+          "name": "8号学生公寓",
+          "kind": "dorm",
+          "accessNode": "sd8mid",
+          "position": [
+            112.5808122,
+            37.7877337
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "wc2024",
+            "imagery"
+          ],
+          "note": "候选到达点为楼外道路；请核对楼号和门口。"
+        },
+        {
+          "id": "wc-d9",
+          "name": "9号学生公寓",
+          "kind": "dorm",
+          "accessNode": "sd9",
+          "position": [
+            112.5794431,
+            37.7877412
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "imagery"
+          ],
+          "note": "候选到达点为楼外道路；请核对楼号和门口。"
+        },
+        {
+          "id": "wc-d10",
+          "name": "10号学生公寓",
+          "kind": "dorm",
+          "accessNode": "sd10",
+          "position": [
+            112.5804686,
+            37.7874961
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "wc2024",
+            "imagery"
+          ],
+          "note": "候选到达点为楼外道路；请核对楼号和门口。"
+        },
+        {
+          "id": "wc-d11",
+          "name": "11号学生公寓",
+          "kind": "dorm",
+          "accessNode": "sd11",
+          "position": [
+            112.5798351,
+            37.7870461
+          ],
+          "evidence": "area",
+          "sources": [
+            "wcplan",
+            "wc2024",
+            "imagery"
+          ],
+          "note": "候选到达点为楼外道路；请核对楼号和门口。"
+        },
+        {
+          "id": "wc-d18",
+          "name": "18号学生公寓",
+          "kind": "dorm",
+          "accessNode": null,
+          "position": null,
+          "evidence": "pending",
+          "sources": [
+            "wc18"
+          ],
+          "note": "校方公告确认楼号，尚未核实落点。"
+        },
+        {
+          "id": "wc-eastwings",
+          "name": "公寓东西分栋及其他楼号",
+          "kind": "dorm",
+          "accessNode": null,
+          "position": null,
+          "evidence": "pending",
+          "sources": [
+            "wc1w3w",
+            "wc18"
+          ],
+          "note": "旧图沿用 1–11 号。若产品需按东西楼或新楼号区分，请用现行公寓图核对。"
+        },
+        {
+          "id": "wc-planned",
+          "name": "南区拟建学生宿舍",
+          "kind": "dorm",
+          "accessNode": null,
+          "position": null,
+          "evidence": "pending",
+          "sources": [
+            "wcnew"
+          ],
+          "note": "拟建项目，待确认建成启用后再定位。"
+        }
+      ],
+      "backdrop": [
+        {
+          "kind": "campus",
+          "geometry": [
+            [
+              112.5787391,
+              37.7930488
+            ],
+            [
+              112.5852509,
+              37.7930448
+            ],
+            [
+              112.5854608,
+              37.7882582
+            ],
+            [
+              112.5826481,
+              37.788159
+            ],
+            [
+              112.578729,
+              37.7881518
+            ],
+            [
+              112.5787391,
+              37.7930488
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "campus",
+          "geometry": [
+            [
+              112.5787183,
+              37.7879144
+            ],
+            [
+              112.5813759,
+              37.7879165
+            ],
+            [
+              112.5816873,
+              37.7876411
+            ],
+            [
+              112.5811719,
+              37.7873651
+            ],
+            [
+              112.5811561,
+              37.7850967
+            ],
+            [
+              112.5807535,
+              37.7847445
+            ],
+            [
+              112.5786596,
+              37.784798
+            ],
+            [
+              112.5785521,
+              37.7856289
+            ],
+            [
+              112.5787183,
+              37.7879144
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "street",
+          "geometry": [
+            [
+              112.5783311,
+              37.7931205
+            ],
+            [
+              112.5785942,
+              37.7931207
+            ],
+            [
+              112.5785951,
+              37.7849251
+            ],
+            [
+              112.578332,
+              37.7849249
+            ],
+            [
+              112.5783311,
+              37.7931205
+            ]
+          ],
+          "name": "坞城路 / 坞城南路"
+        },
+        {
+          "kind": "street",
+          "geometry": [
+            [
+              112.5783042,
+              37.7932349
+            ],
+            [
+              112.5854763,
+              37.7932399
+            ],
+            [
+              112.5854763,
+              37.7930619
+            ],
+            [
+              112.5783042,
+              37.7930569
+            ],
+            [
+              112.5783042,
+              37.7932349
+            ]
+          ],
+          "name": "南中环街"
+        },
+        {
+          "kind": "street",
+          "geometry": [
+            [
+              112.5783639,
+              37.7881473
+            ],
+            [
+              112.5854769,
+              37.7881522
+            ],
+            [
+              112.5854769,
+              37.7879911
+            ],
+            [
+              112.5783639,
+              37.7879862
+            ],
+            [
+              112.5783639,
+              37.7881473
+            ]
+          ],
+          "name": "晋阳街"
+        },
+        {
+          "kind": "field",
+          "geometry": [
+            [
+              112.5802,
+              37.7894631
+            ],
+            [
+              112.5802053,
+              37.789832
+            ],
+            [
+              112.5803126,
+              37.7900568
+            ],
+            [
+              112.5804737,
+              37.7901672
+            ],
+            [
+              112.5807099,
+              37.7902097
+            ],
+            [
+              112.58093,
+              37.7901845
+            ],
+            [
+              112.5811555,
+              37.7900701
+            ],
+            [
+              112.5812844,
+              37.7898286
+            ],
+            [
+              112.5813113,
+              37.7892647
+            ],
+            [
+              112.5812576,
+              37.78904
+            ],
+            [
+              112.5811288,
+              37.788866
+            ],
+            [
+              112.5809141,
+              37.7887429
+            ],
+            [
+              112.5806779,
+              37.7886834
+            ],
+            [
+              112.580447,
+              37.7887426
+            ],
+            [
+              112.5802913,
+              37.7888612
+            ],
+            [
+              112.5802215,
+              37.7890731
+            ],
+            [
+              112.5802,
+              37.7894631
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "green",
+          "geometry": [
+            [
+              112.5800226,
+              37.7914048
+            ],
+            [
+              112.5814131,
+              37.7914059
+            ],
+            [
+              112.5814131,
+              37.7909522
+            ],
+            [
+              112.5800226,
+              37.7909512
+            ],
+            [
+              112.5800226,
+              37.7914048
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "green",
+          "geometry": [
+            [
+              112.5815955,
+              37.7919995
+            ],
+            [
+              112.5825242,
+              37.7920002
+            ],
+            [
+              112.5825243,
+              37.7910759
+            ],
+            [
+              112.5815956,
+              37.7910753
+            ],
+            [
+              112.5815955,
+              37.7919995
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "green",
+          "geometry": [
+            [
+              112.5787936,
+              37.7864729
+            ],
+            [
+              112.5793735,
+              37.7864734
+            ],
+            [
+              112.5793735,
+              37.785795
+            ],
+            [
+              112.5787937,
+              37.7857945
+            ],
+            [
+              112.5787936,
+              37.7864729
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5816921,
+              37.7925847
+            ],
+            [
+              112.5823631,
+              37.7925851
+            ],
+            [
+              112.5823631,
+              37.7922672
+            ],
+            [
+              112.5816921,
+              37.7922667
+            ],
+            [
+              112.5816921,
+              37.7925847
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5790667,
+              37.7925911
+            ],
+            [
+              112.5797754,
+              37.7925917
+            ],
+            [
+              112.5797755,
+              37.7923034
+            ],
+            [
+              112.5790668,
+              37.7923029
+            ],
+            [
+              112.5790667,
+              37.7925911
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5800922,
+              37.7924224
+            ],
+            [
+              112.5814022,
+              37.7924234
+            ],
+            [
+              112.5814023,
+              37.7916814
+            ],
+            [
+              112.5800923,
+              37.7916804
+            ],
+            [
+              112.5800922,
+              37.7924224
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5789111,
+              37.791989
+            ],
+            [
+              112.5798131,
+              37.7919897
+            ],
+            [
+              112.5798131,
+              37.7915827
+            ],
+            [
+              112.5789111,
+              37.791582
+            ],
+            [
+              112.5789111,
+              37.791989
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5828893,
+              37.7920259
+            ],
+            [
+              112.5832489,
+              37.7920261
+            ],
+            [
+              112.583249,
+              37.7913181
+            ],
+            [
+              112.5828893,
+              37.7913178
+            ],
+            [
+              112.5828893,
+              37.7920259
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5834744,
+              37.7913224
+            ],
+            [
+              112.5841776,
+              37.7913229
+            ],
+            [
+              112.5841776,
+              37.7911151
+            ],
+            [
+              112.5834745,
+              37.7911147
+            ],
+            [
+              112.5834744,
+              37.7913224
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5802427,
+              37.7908835
+            ],
+            [
+              112.5811715,
+              37.7908842
+            ],
+            [
+              112.5811716,
+              37.7904475
+            ],
+            [
+              112.5802428,
+              37.7904468
+            ],
+            [
+              112.5802427,
+              37.7908835
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.579024,
+              37.7904543
+            ],
+            [
+              112.5795717,
+              37.7904548
+            ],
+            [
+              112.5795717,
+              37.7898103
+            ],
+            [
+              112.5790241,
+              37.7898099
+            ],
+            [
+              112.579024,
+              37.7904543
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5793409,
+              37.7897847
+            ],
+            [
+              112.5798831,
+              37.7897851
+            ],
+            [
+              112.5798832,
+              37.7891788
+            ],
+            [
+              112.5793409,
+              37.7891784
+            ],
+            [
+              112.5793409,
+              37.7897847
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5816548,
+              37.7896338
+            ],
+            [
+              112.5825191,
+              37.7896344
+            ],
+            [
+              112.5825192,
+              37.7893546
+            ],
+            [
+              112.5816549,
+              37.789354
+            ],
+            [
+              112.5816548,
+              37.7896338
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5816603,
+              37.7892098
+            ],
+            [
+              112.5825192,
+              37.7892104
+            ],
+            [
+              112.5825192,
+              37.7889433
+            ],
+            [
+              112.5816603,
+              37.7889427
+            ],
+            [
+              112.5816603,
+              37.7892098
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5816549,
+              37.7888325
+            ],
+            [
+              112.5824978,
+              37.7888331
+            ],
+            [
+              112.5824978,
+              37.7885872
+            ],
+            [
+              112.581655,
+              37.7885866
+            ],
+            [
+              112.5816549,
+              37.7888325
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5789491,
+              37.7884022
+            ],
+            [
+              112.5799102,
+              37.788403
+            ],
+            [
+              112.5799102,
+              37.7882206
+            ],
+            [
+              112.5789491,
+              37.7882199
+            ],
+            [
+              112.5789491,
+              37.7884022
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5799853,
+              37.7884073
+            ],
+            [
+              112.5814456,
+              37.7884084
+            ],
+            [
+              112.5814456,
+              37.7882133
+            ],
+            [
+              112.5799853,
+              37.7882122
+            ],
+            [
+              112.5799853,
+              37.7884073
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5816335,
+              37.7884085
+            ],
+            [
+              112.5825085,
+              37.7884091
+            ],
+            [
+              112.5825086,
+              37.788231
+            ],
+            [
+              112.5816335,
+              37.7882304
+            ],
+            [
+              112.5816335,
+              37.7884085
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5789545,
+              37.7878001
+            ],
+            [
+              112.5799156,
+              37.7878009
+            ],
+            [
+              112.5799156,
+              37.787644
+            ],
+            [
+              112.5789545,
+              37.7876432
+            ],
+            [
+              112.5789545,
+              37.7878001
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5800283,
+              37.787801
+            ],
+            [
+              112.5814994,
+              37.7878021
+            ],
+            [
+              112.5814994,
+              37.7876452
+            ],
+            [
+              112.5800284,
+              37.7876441
+            ],
+            [
+              112.5800283,
+              37.787801
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5800284,
+              37.7875636
+            ],
+            [
+              112.5815048,
+              37.7875647
+            ],
+            [
+              112.5815048,
+              37.7873654
+            ],
+            [
+              112.5800284,
+              37.7873643
+            ],
+            [
+              112.5800284,
+              37.7875636
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5792714,
+              37.7871644
+            ],
+            [
+              112.5803344,
+              37.7871652
+            ],
+            [
+              112.5803345,
+              37.786966
+            ],
+            [
+              112.5792714,
+              37.7869651
+            ],
+            [
+              112.5792714,
+              37.7871644
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5796366,
+              37.7862234
+            ],
+            [
+              112.5805332,
+              37.7862241
+            ],
+            [
+              112.5805332,
+              37.7859655
+            ],
+            [
+              112.5796366,
+              37.7859648
+            ],
+            [
+              112.5796366,
+              37.7862234
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.579744,
+              37.7858843
+            ],
+            [
+              112.580442,
+              37.7858849
+            ],
+            [
+              112.580442,
+              37.7854948
+            ],
+            [
+              112.579744,
+              37.7854942
+            ],
+            [
+              112.579744,
+              37.7858843
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5796152,
+              37.7854305
+            ],
+            [
+              112.5805011,
+              37.7854312
+            ],
+            [
+              112.5805011,
+              37.7852235
+            ],
+            [
+              112.5796152,
+              37.7852228
+            ],
+            [
+              112.5796152,
+              37.7854305
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5804903,
+              37.7861096
+            ],
+            [
+              112.5809412,
+              37.7861099
+            ],
+            [
+              112.5809413,
+              37.7853934
+            ],
+            [
+              112.5804903,
+              37.785393
+            ],
+            [
+              112.5804903,
+              37.7861096
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5839792,
+              37.7898304
+            ],
+            [
+              112.5844676,
+              37.7898307
+            ],
+            [
+              112.5844677,
+              37.789148
+            ],
+            [
+              112.5839793,
+              37.7891478
+            ],
+            [
+              112.5839792,
+              37.7898304
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5848595,
+              37.7896655
+            ],
+            [
+              112.5856324,
+              37.789666
+            ],
+            [
+              112.5856324,
+              37.7892716
+            ],
+            [
+              112.5848595,
+              37.7892712
+            ],
+            [
+              112.5848595,
+              37.7896655
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5791369,
+              37.7896984
+            ],
+            [
+              112.5792483,
+              37.7897687
+            ],
+            [
+              112.5789962,
+              37.7897687
+            ],
+            [
+              112.5789962,
+              37.7905105
+            ],
+            [
+              112.5795219,
+              37.7905105
+            ],
+            [
+              112.5795219,
+              37.7898195
+            ],
+            [
+              112.5796266,
+              37.7898069
+            ],
+            [
+              112.5797965,
+              37.7897554
+            ],
+            [
+              112.5799532,
+              37.7896508
+            ],
+            [
+              112.5799577,
+              37.789962
+            ],
+            [
+              112.5801543,
+              37.7899933
+            ],
+            [
+              112.5801553,
+              37.7887979
+            ],
+            [
+              112.5799564,
+              37.7888275
+            ],
+            [
+              112.5799546,
+              37.7891257
+            ],
+            [
+              112.5799116,
+              37.7890691
+            ],
+            [
+              112.5797637,
+              37.788984
+            ],
+            [
+              112.5795628,
+              37.7889393
+            ],
+            [
+              112.5793962,
+              37.7889478
+            ],
+            [
+              112.579207,
+              37.7890113
+            ],
+            [
+              112.5790554,
+              37.7891301
+            ],
+            [
+              112.5789837,
+              37.7892484
+            ],
+            [
+              112.5789643,
+              37.7893191
+            ],
+            [
+              112.5789964,
+              37.7895342
+            ],
+            [
+              112.5791369,
+              37.7896984
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "building",
+          "geometry": [
+            [
+              112.5827517,
+              37.7886675
+            ],
+            [
+              112.5828431,
+              37.7886677
+            ],
+            [
+              112.5834629,
+              37.7886693
+            ],
+            [
+              112.5834574,
+              37.7884963
+            ],
+            [
+              112.5827716,
+              37.7884955
+            ],
+            [
+              112.5827517,
+              37.7886675
+            ]
+          ],
+          "name": ""
+        },
+        {
+          "kind": "green",
+          "geometry": [
+            [
+              112.5803127,
+              37.7849408
+            ],
+            [
+              112.5809575,
+              37.7849423
+            ],
+            [
+              112.5808849,
+              37.7840548
+            ],
+            [
+              112.5802216,
+              37.7840448
+            ],
+            [
+              112.5803127,
+              37.7849408
+            ]
+          ],
+          "name": ""
+        }
+      ],
+      "presets": [
+        [
+          "修德楼 · 主操场",
+          "wc-xd",
+          "wc-ntrack"
+        ],
+        [
+          "1号公寓 · 升旗区",
+          "wc-d1",
+          "wc-flag"
+        ],
+        [
+          "立信楼 · 科学楼",
+          "wc-lx",
+          "wc-kx"
+        ]
+      ],
+      "note": "北院与南院之间经晋阳街连接。跨院路线需确认人行连接和两侧校门当日开放。",
+      "trackLoop": {
+        "name": "坞城北院体育场一圈",
+        "accessNode": "trackne",
+        "evidence": "approx",
+        "approach": [
+          [
+            112.5815313,
+            37.7902697
+          ],
+          [
+            112.5813702,
+            37.7902569
+          ],
+          [
+            112.5812199,
+            37.7902059
+          ],
+          [
+            112.581075,
+            37.790087
+          ]
+        ],
+        "ring": [
+          [
+            112.581075,
+            37.790087
+          ],
+          [
+            112.5811716,
+            37.7899854
+          ],
+          [
+            112.5812307,
+            37.7898752
+          ],
+          [
+            112.5812522,
+            37.7897522
+          ],
+          [
+            112.5812522,
+            37.7892647
+          ],
+          [
+            112.5812362,
+            37.7891205
+          ],
+          [
+            112.5811825,
+            37.7889933
+          ],
+          [
+            112.5810912,
+            37.7888787
+          ],
+          [
+            112.5809839,
+            37.7888066
+          ],
+          [
+            112.5808604,
+            37.7887598
+          ],
+          [
+            112.5807262,
+            37.7887428
+          ],
+          [
+            112.580592,
+            37.7887554
+          ],
+          [
+            112.5804685,
+            37.7887977
+          ],
+          [
+            112.5803557,
+            37.7888739
+          ],
+          [
+            112.5802913,
+            37.7889799
+          ],
+          [
+            112.5802537,
+            37.7890986
+          ],
+          [
+            112.5802429,
+            37.7892639
+          ],
+          [
+            112.5802429,
+            37.7897472
+          ],
+          [
+            112.5802697,
+            37.7898702
+          ],
+          [
+            112.5803341,
+            37.7899805
+          ],
+          [
+            112.58042,
+            37.7900696
+          ],
+          [
+            112.5805488,
+            37.7901418
+          ],
+          [
+            112.5806723,
+            37.7901673
+          ],
+          [
+            112.5808119,
+            37.7901632
+          ],
+          [
+            112.5809515,
+            37.7901421
+          ],
+          [
+            112.581075,
+            37.790087
+          ]
+        ],
+        "note": "环线按公开地图和航片概绘，入口连接待现场核对。轨迹里程按画线估算。"
+      }
+    }
+  ]
+}
+</script>
+<script id="routing-engine">
+'use strict';
+
+function arcCosts(campus) {
+    return campus.edges.map(edge => ({
+        ...edge, cost: edge.meters * (edge.evidence === 'approx' ? 1.28 : 1)
+    }));
+}
+
+function makeArcList(edges) {
+    return edges.flatMap(edge => [
+        { ...edge, from: edge.a, to: edge.b },
+        { ...edge, from: edge.b, to: edge.a }
+    ]);
+}
+
+function tracePath(previous, start, finish) {
+    const path = [];
+    let node = finish;
+    while (node !== start) {
+        const arc = previous.get(node);
+        if (!arc || path.length > previous.size) return null;
+        path.push(arc);
+        node = arc.from;
+    }
+    return path.reverse();
+}
+
+function relaxPaths(nodeCount, arcs, start, arcCost) {
+    const distance = new Map([[start, 0]]);
+    const previous = new Map();
+    for (let iteration = 1; iteration < nodeCount; iteration++) {
+        let changed = false;
+        for (const arc of arcs) {
+            const candidate = (distance.get(arc.from) ?? Infinity) + arcCost(arc);
+            if (candidate + 1e-7 < (distance.get(arc.to) ?? Infinity)) {
+                distance.set(arc.to, candidate);
+                previous.set(arc.to, arc);
+                changed = true;
+            }
+        }
+        if (!changed) break;
+    }
+    return previous;
+}
+
+function closedBetween(campus, edges, first, second) {
+    const edgeArcs = makeArcList(edges);
+    const nodeCount = Object.keys(campus.nodes).length;
+    if (first === second) {
+        const options = edgeArcs.filter(arc => arc.from === first).map(arc => {
+            const eligible = edgeArcs.filter(other => other.id !== arc.id);
+            const returnPath = tracePath(relaxPaths(nodeCount, eligible, arc.to, e => e.cost), arc.to, first);
+            return returnPath ? [arc, ...returnPath] : [arc, { ...arc, from: arc.to, to: arc.from }];
+        });
+        return options.sort((a, b) => pathScore(a) - pathScore(b))[0] ?? [];
+    }
+    const sharePenalty = 4 * edges.reduce((sum, edge) => sum + edge.cost, 0);
+    const net = [];
+    for (const arc of edgeArcs) {
+        for (let use = 0; use <= 1; use++) {
+            const cost = arc.cost + use * sharePenalty;
+            const forward = { from: arc.from, to: arc.to, cost, open: true, original: arc };
+            const reverse = { from: arc.to, to: arc.from, cost: -cost, open: false };
+            forward.reverse = reverse;
+            reverse.reverse = forward;
+            net.push(forward, reverse);
+        }
+    }
+    for (let flow = 0; flow < 2; flow++) {
+        const previous = relaxPaths(nodeCount, net.filter(arc => arc.open), first, arc => arc.cost);
+        const path = tracePath(previous, first, second);
+        if (!path) return null;
+        for (const arc of path) {
+            arc.open = false;
+            arc.reverse.open = true;
+        }
+    }
+    const traffic = net.filter(arc => arc.original && !arc.open).map(arc => arc.original);
+    const paths = [];
+    for (let i = 0; i < 2; i++) {
+        const previous = relaxPaths(nodeCount, traffic, first, arc => arc.cost);
+        const path = tracePath(previous, first, second);
+        if (!path) return null;
+        paths.push(path);
+        for (const arc of path) traffic.splice(traffic.indexOf(arc), 1);
+    }
+    return [...paths[0], ...paths[1].reverse().map(arc => ({ ...arc, from: arc.to, to: arc.from }))];
+}
+
+function pathScore(path) {
+    let score = 0;
+    const used = new Set();
+    for (const arc of path) {
+        score += arc.cost;
+        if (used.has(arc.id)) score += 10000 + arc.meters;
+        used.add(arc.id);
+    }
+    return score;
+}
+
+function throughTrack(campus, edges, a, b, track, pairRoute) {
+    if (a === track || b === track || pairRoute?.some(arc => arc.to === track)) return pairRoute;
+    if (a === b) return closedBetween(campus, edges, a, track);
+    const arcs = makeArcList(edges);
+    const terminalLegs = [[a, b], [b, track], [track, a]];
+    const orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+    const penalty = 4 * edges.reduce((sum, edge) => sum + edge.cost, 0);
+    const nodeCount = Object.keys(campus.nodes).length;
+    let best = null;
+    for (const order of orders) {
+        const used = new Map();
+        const paths = [];
+        for (const index of order) {
+            const [from, to] = terminalLegs[index];
+            const previous = relaxPaths(nodeCount, arcs, from, arc => arc.cost + (used.get(arc.id) ?? 0) * penalty);
+            const path = tracePath(previous, from, to);
+            if (!path) return null;
+            paths[index] = path;
+            for (const arc of path) used.set(arc.id, (used.get(arc.id) ?? 0) + 1);
+        }
+        const route = paths.flat();
+        if (!best || pathScore(route) < pathScore(best)) best = route;
+    }
+    return best;
+}
+
+function metersBetween(a, b) {
+    const rad = Math.PI / 180;
+    const hav = Math.sin((b[1] - a[1]) * rad / 2) ** 2 +
+        Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin((b[0] - a[0]) * rad / 2) ** 2;
+    return 6371008.8 * 2 * Math.asin(Math.sqrt(hav));
+}
+
+function coordinateLength(coordinates) {
+    return coordinates.slice(1).reduce((sum, point, i) => sum + metersBetween(coordinates[i], point), 0);
+}
+
+function planRoute(campus, first, second, withTrack) {
+    if (!first?.accessNode || !second?.accessNode || first.id === second.id) return null;
+    const a = first.accessNode;
+    const b = second.accessNode;
+    const trackLoop = campus.trackLoop;
+    const edges = arcCosts(campus);
+    const pair = closedBetween(campus, edges, a, b);
+    if (!pair) return null;
+    const path = withTrack ? throughTrack(campus, edges, a, b, trackLoop.accessNode, pair) : pair;
+    if (!path) return null;
+    const nodeSequence = [a, ...path.map(arc => arc.to)];
+    const trackIndex = withTrack ? nodeSequence.indexOf(trackLoop.accessNode) : -1;
+    if (withTrack && trackIndex < 0) return null;
+    const counts = new Map();
+    for (const arc of path) counts.set(arc.id, (counts.get(arc.id) ?? 0) + 1);
+    const segments = path.map(arc => ({
+        kind: 'road', evidence: arc.evidence, repeats: counts.get(arc.id) > 1,
+        coordinates: [campus.nodes[arc.from], campus.nodes[arc.to]], name: arc.name
+    }));
+    if (withTrack) {
+        segments.splice(trackIndex, 0,
+            { kind: 'approach', evidence: trackLoop.evidence, repeats: true, coordinates: trackLoop.approach, name: '操场入口连接' },
+            { kind: 'ring', evidence: trackLoop.evidence, repeats: false, coordinates: trackLoop.ring, name: trackLoop.name },
+            { kind: 'approach', evidence: trackLoop.evidence, repeats: true, coordinates: [...trackLoop.approach].reverse(), name: '操场入口连接' });
+    }
+    const coordinates = segments.length ? [segments[0].coordinates[0], ...segments.flatMap(s => s.coordinates.slice(1))] : [];
+    const sharedMeters = edges.reduce((sum, edge) => sum + ((counts.get(edge.id) ?? 0) > 1 ? edge.meters : 0), 0);
+    const trackSharedMeters = withTrack ? coordinateLength(trackLoop.approach) : 0;
+    const via = nodeSequence.indexOf(b);
+    const steps = !withTrack ? [second.name] :
+        via <= trackIndex ? [second.name, trackLoop.name] : [trackLoop.name, second.name];
+    return {
+        a: first, b: second, path, segments, coordinates, withTrack,
+        meters: coordinateLength(coordinates), sharedMeters, trackSharedMeters,
+        ringMeters: withTrack ? coordinateLength(trackLoop.ring) : 0,
+        approximate: segments.some(s => s.evidence === 'approx'),
+        steps: [first.name + '出发', ...steps, '回到' + first.name]
+    };
+}
+</script>
+<script id="map-interface">
+'use strict';
+const data = JSON.parse(document.getElementById('network-data').textContent);
+const byId = id => document.getElementById(id);
+const element = (tag, text, cls) => {
+    const item = document.createElement(tag);
+    if (text) item.textContent = text;
+    if (cls) item.className = cls;
+    return item;
+};
+const svgElement = (tag, attrs) => {
+    const item = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attrs)) item.setAttribute(name, value);
+    return item;
+};
+const colors = { teaching: '#155e75', sport: '#205f3a', dorm: '#7b4b89', landmark: '#9a4b12' };
+const labels = { teaching: '教学楼', sport: '运动场地', dorm: '学生公寓', landmark: '校园地标' };
+const aSelect = byId('point-a');
+const bSelect = byId('point-b');
+const map = byId('campus-map');
+let campus;
+let route;
+let nextPoint = 'a';
+let focusRoute = false;
+const manualMode = window.location.hash === '#manual';
+let manualPoints = [];
+
+function projection(area) {
+    const [left, top] = area.extent[0];
+    const [, bottom] = area.extent[1];
+    const latScale = 105000;
+    const lonScale = latScale * Math.cos((top + bottom) / 2 * Math.PI / 180);
+    return ([lon, lat]) => [(lon - left) * lonScale, (top - lat) * latScale];
+}
+function shapePath(points, project, closed = false) {
+    return points.map((point, i) => (i ? 'L' : 'M') + project(point).map(v => v.toFixed(2)).join(' ')).join(' ') + (closed ? ' Z' : '');
+}
+function viewBox(project) {
+    let points = campus.extent.map(project);
+    if (focusRoute && route?.coordinates.length) {
+        points = route.coordinates.map(project);
+        points.push(project(route.a.position), project(route.b.position));
+    }
+    const xs = points.map(p => p[0]);
+    const ys = points.map(p => p[1]);
+    const pad = focusRoute ? 34 : 28;
+    let width = Math.max(170, Math.max(...xs) - Math.min(...xs));
+    let height = Math.max(155, Math.max(...ys) - Math.min(...ys));
+    const x = (Math.min(...xs) + Math.max(...xs) - width) / 2 - pad;
+    const y = (Math.min(...ys) + Math.max(...ys) - height) / 2 - pad;
+    return [x, y, width + 2 * pad, height + 2 * pad].join(' ');
+}
+function drawMarker(place, project, selected, side) {
+    const [x, y] = project(place.position);
+    const [ax, ay] = project(campus.nodes[place.accessNode]);
+    map.append(svgElement('line', { x1:x, y1:y, x2:ax, y2:ay, class:'point-line' }));
+    const group = svgElement('g', {
+        'class': 'marker ' + place.evidence + (selected ? ' selected' : ''),
+        'transform': 'translate(' + x + ' ' + y + ')',
+        'style': '--marker:' + colors[place.kind], 'tabindex': 0, 'role': 'button',
+        'aria-label': place.name + (place.evidence === 'area' ? '，区域点待核' : '')
+    });
+    const title = svgElement('title', {});
+    title.textContent = place.name + (place.note ? ' · ' + place.note : '');
+    group.append(title, svgElement('circle',{r:selected ? 9 : 6,class:'marker-ring'}),
+        svgElement('circle',{r:selected ? 7 : 3.6,class:'marker-dot'}));
+    if (side) {
+        const letter = svgElement('text',{class:'marker-letter'});
+        letter.textContent = side;
+        group.append(letter);
+    }
+    const select = () => {
+        if (place.id === aSelect.value || place.id === bSelect.value) return;
+        (nextPoint === 'a' ? aSelect : bSelect).value = place.id;
+        nextPoint = nextPoint === 'a' ? 'b' : 'a';
+        update();
+    };
+    group.addEventListener('click', select);
+    group.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            select();
+            map.querySelector('[data-point-id="' + place.id + '"]')?.focus();
+        }
+    });
+    group.setAttribute('data-point-id',place.id);
+    map.append(group);
+}
+function addLabel(text, coords, project, className, offset = 9) {
+    const [x, y] = project(coords);
+        const [left, , width] = map.getAttribute('viewBox').split(' ').map(Number);
+    const alignLeft = x > left + width * .73;
+    const label = svgElement('text',{
+        x:x+(alignLeft ? -offset : offset),y:y-7,class:className,
+        'text-anchor':alignLeft ? 'end' : 'start'
+    });
+    label.textContent = text;
+    map.append(label);
+}
+function renderMap() {
+    const project = projection(campus);
+    map.replaceChildren();
+        const bounds = viewBox(project);
+    map.dataset.campus = campus.id;
+    map.setAttribute('viewBox', bounds);
+    const [, , width, height] = bounds.split(' ').map(Number);
+    const box = map.getBoundingClientRect();
+    const scale = Math.max(.2, Math.min(box.width / width, box.height / height));
+    map.style.setProperty('--street-size',(10 / scale) + 'px');
+    map.style.setProperty('--label-size',(12 / scale) + 'px');
+    map.style.setProperty('--selected-size',(14 / scale) + 'px');
+    for (const area of campus.backdrop) {
+        map.append(svgElement('path',{d:shapePath(area.geometry,project,true),class:area.kind+'-fill'}));
+        if (area.kind === 'street' && area.name) {
+            const middle = [(area.geometry[0][0]+area.geometry[2][0])/2,(area.geometry[0][1]+area.geometry[2][1])/2];
+            addLabel(area.name, middle, project, 'street-text', 3);
+        }
+    }
+    for (const edge of campus.edges) {
+        const coordinates = [campus.nodes[edge.a],campus.nodes[edge.b]];
+        map.append(svgElement('path',{d:shapePath(coordinates,project),class:'road '+edge.evidence}));
+    }
+    map.append(svgElement('path',{d:shapePath(campus.trackLoop.ring,project),class:'road lap-guide'}));
+    if (route) {
+        for (const segment of route.segments) {
+            const d = shapePath(segment.coordinates,project);
+            map.append(svgElement('path',{d,class:'route-outline'}));
+        }
+        for (const segment of route.segments) {
+            const d = shapePath(segment.coordinates,project);
+            const kind = segment.kind !== 'road' ? segment.kind :
+                segment.repeats ? 'repeated' : segment.evidence;
+            const line = svgElement('path',{d,class:'route '+kind});
+            if (segment.name) {
+                const title = svgElement('title',{});
+                title.textContent = segment.name;
+                line.append(title);
+            }
+            map.append(line);
+        }
+    }
+    if (manualMode) {
+        if (manualPoints.length > 1) {
+            const d = shapePath(manualPoints,project);
+            map.append(svgElement('path',{d,class:'route-outline'}),svgElement('path',{d,class:'route ring'}));
+        }
+        for (const point of manualPoints) {
+            const [x,y] = project(point);
+            map.append(svgElement('circle',{cx:x,cy:y,r:4,fill:'#782f43',stroke:'#fff','stroke-width':1.5}));
+        }
+        return;
+    }
+    const places = campus.landmarks.filter(place => place.accessNode);
+    for (const place of places) {
+        if (place.id !== aSelect.value && place.id !== bSelect.value) drawMarker(place,project,false,'');
+    }
+    const named = campus.id === 'yingze'
+        ? ['yz-qz','yz-lib','yz-track','yz-gate','yz-west']
+        : ['wc-xd','wc-kx','wc-lx','wc-ntrack','wc-westgate','wc-activity','wc-bx'];
+    for (const place of places) {
+        const side = place.id === aSelect.value ? 'A' : place.id === bSelect.value ? 'B' : '';
+        if (side) drawMarker(place,project,true,side);
+        if (side || named.includes(place.id)) {
+            addLabel(place.name,place.position,project,'point-text'+(side?' selected':''));
+        }
+    }
+}
+function meters(n) {
+    return n >= 1000 ? (n / 1000).toFixed(2) + ' 公里' : Math.round(n) + ' 米';
+}
+function update() {
+    if (manualMode) {
+        updateManual();
+        return;
+    }
+    for (const [current,other] of [[aSelect,bSelect],[bSelect,aSelect]]) {
+        for (const opt of current.options) opt.disabled = !opt.value || opt.value === other.value;
+    }
+    const first = campus.landmarks.find(place => place.id === aSelect.value);
+    const second = campus.landmarks.find(place => place.id === bSelect.value);
+    const withTrack = document.querySelector('input[name=mode]:checked').value === 'track';
+    route = planRoute(campus,first,second,withTrack);
+    byId('route-title').textContent = route
+        ? (withTrack ? '操场 + 两点闭合' : route.sharedMeters > 0 ? '两点闭合 · 部分折返' : '两点环线')
+        : '请选择本校区的起点和途经点';
+    byId('distance').textContent = route?.meters ? '约 ' + meters(route.meters) : '';
+    byId('steps').replaceChildren(...(route?.steps ?? []).map(step => element('li',step)));
+    const repeats = [];
+    if (route?.ringMeters) repeats.push('跑道一圈约 ' + meters(route.ringMeters));
+    if (route?.sharedMeters > 0) repeats.push('校内道路约 ' + meters(route.sharedMeters) + ' 共用');
+    if (route?.trackSharedMeters > 0) repeats.push('进出操场共用约 ' + meters(route.trackSharedMeters));
+    byId('repeat-note').textContent = repeats.join(' · ');
+    const observations = [];
+    if (route?.approximate) observations.push('虚线含待核道路；通行以现场为准。');
+    if (withTrack && route) observations.push('操场入口需现场核对。');
+    for (const spot of [first,second]) {
+        if (spot?.evidence === 'area') observations.push(spot.name + '为区域参考点。');
+    }
+    byId('notice').textContent = observations.join('');
+    byId('fit-map').disabled = !route?.coordinates.length;
+    byId('swap').disabled = !first || !second;
+    renderMap();
+}
+function populateOptions(select, value) {
+    const placeholder = element('option', '请选择本校区路标');
+    placeholder.value = '';
+    select.replaceChildren(placeholder);
+    for (const [kind,label] of Object.entries(labels)) {
+        const group = element('optgroup');
+        group.label = label;
+        for (const place of campus.landmarks.filter(p => p.kind === kind && p.accessNode)) {
+            const option = element('option',place.name + (place.evidence === 'area' ? ' · 区域参考' : ''));
+            option.value = place.id;
+            group.append(option);
+        }
+        if (group.children.length) select.append(group);
+    }
+    select.value = value;
+}
+function loadCampus(id) {
+    campus = data.campuses.find(item => item.id === id);
+    manualPoints = [];
+    route = null;
+    const first = '';
+    const second = '';
+    focusRoute = false;
+    nextPoint = 'a';
+    byId('map-campus').textContent = campus.name;
+    if (!manualMode) document.body.dataset.activeCampus = id;
+    populateOptions(aSelect,first);
+    populateOptions(bSelect,second);
+    for (const button of byId('campus-options').children) {
+        button.setAttribute('aria-pressed',button.dataset.campus === id ? 'true' : 'false');
+    }
+    byId('presets').replaceChildren(...campus.presets.map(([title,a,b]) => {
+        const button = element('button',title,'preset');
+        button.type = 'button';
+        button.addEventListener('click',() => { aSelect.value = a; bSelect.value = b; update(); });
+        return button;
+    }));
+    const pending = campus.landmarks.filter(p => !p.accessNode);
+    byId('campus-note').textContent = campus.note;
+    byId('catalog-label').textContent = '未定位楼栋与资料 · ' + pending.length + ' 项待核';
+    byId('pending-list').replaceChildren(...pending.map(p => element('li',p.name + ' · ' + p.note)));
+    const ids = new Set(['osm','imagery',...campus.landmarks.flatMap(p => p.sources)]);
+    byId('sources').replaceChildren(...[...ids].map(id => {
+        const [title,url] = data.sources[id];
+        const item = element('li');
+        const anchor = element('a',title);
+        anchor.href = url;
+        anchor.target = '_blank';
+        anchor.rel = 'noreferrer';
+        item.append(anchor);
+        return item;
+    }));
+    update();
+}
+
+function updateManual() {
+    const count = manualPoints.length;
+    byId('manual-count').textContent = count ? count + ' 个路线点 · 约 ' + meters(coordinateLength(manualPoints)) : '按行走顺序点击校园示意图，至少选两点。';
+    byId('manual-undo').disabled = !count;
+    byId('manual-clear').disabled = !count;
+    byId('manual-close').disabled = count < 2 || isManualClosed();
+    byId('fit-map').disabled = true;
+    renderMap();
+}
+function isManualClosed() {
+    return manualPoints.length > 2 && coordinateLength([manualPoints[0], manualPoints.at(-1)]) < .01;
+}
+function addManualPoint(event) {
+    if (!manualMode || manualPoints.length >= 500) return;
+    const ctm = map.getScreenCTM();
+    if (!ctm) return;
+    const pointer = map.createSVGPoint();
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    const projected = pointer.matrixTransform(ctm.inverse());
+    const [left,top] = campus.extent[0];
+    const [right,bottom] = campus.extent[1];
+    const latScale = 105000;
+    const lonScale = latScale * Math.cos((top+bottom)/2*Math.PI/180);
+    const point = [+(left+projected.x/lonScale).toFixed(7),+(top-projected.y/latScale).toFixed(7)];
+    if (point[0] < left || point[0] > right || point[1] < bottom || point[1] > top) return;
+    const last = manualPoints.at(-1);
+    if (last && metersBetween(last,point) < 1) return;
+    manualPoints.push(point);
+    updateManual();
+}
+window.campusRouteSelection = () => {
+    if (manualMode) {
+        if (manualPoints.length < 2) return null;
+        return { campus:campus.id, mode:'manual', coordinates:manualPoints, closed:isManualClosed() };
+    }
+    if (!route?.coordinates.length) return null;
+    return { campus:campus.id, first:route.a.id, second:route.b.id, firstName:route.a.name, secondName:route.b.name,
+        mode:route.withTrack ? 'track' : 'pair', coordinates:route.coordinates, closed:true };
+};
+byId('point-panel').hidden = manualMode;
+byId('manual-panel').hidden = !manualMode;
+if (manualMode) {
+    byId('page-title').textContent = '手动绘制';
+    byId('page-hint').textContent = '选校区，在离线示意图上逐点画线。';
+    byId('map-hint').textContent = '沿可通行道路落点';
+    byId('fit-map').hidden = true;
+    map.addEventListener('click',addManualPoint);
+    byId('manual-undo').addEventListener('click',() => { manualPoints.pop(); updateManual(); });
+    byId('manual-clear').addEventListener('click',() => { manualPoints = []; updateManual(); });
+    byId('manual-close').addEventListener('click',() => {
+        if (manualPoints.length > 1 && !isManualClosed()) manualPoints.push(manualPoints[0]);
+        updateManual();
+    });
+}
+for (const item of data.campuses) {
+    const button = element('button',item.id==='yingze'?'北校 · 迎泽':'南校 · 坞城');
+    button.type = 'button';
+    button.dataset.campus = item.id;
+    button.addEventListener('click', () => { if (campus.id !== item.id) loadCampus(item.id); });
+    byId('campus-options').append(button);
+}
+aSelect.addEventListener('change',() => { nextPoint = 'b'; update(); });
+bSelect.addEventListener('change',() => { nextPoint = 'a'; update(); });
+document.querySelectorAll('input[name=mode]').forEach(input => input.addEventListener('change',update));
+byId('swap').addEventListener('click',()=>{
+    const value = aSelect.value;
+    aSelect.value = bSelect.value;
+    bSelect.value = value;
+    update();
+});
+byId('all-map').addEventListener('click',()=>{ focusRoute=false;renderMap(); });
+byId('fit-map').addEventListener('click',()=>{ focusRoute=true;renderMap(); });
+window.addEventListener('resize',renderMap);
+loadCampus(data.campuses[0].id);
+</script>
+</body>
+</html>

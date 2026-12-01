@@ -1,0 +1,32 @@
+name: Android Build
+
+on:
+  push:
+    branches: [main]
+    paths: [app/**, gradle/**, "*.gradle", gradle.properties, gradlew, .github/workflows/android-build.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+      - name: Install build SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.1.0"
+      - name: Compile and test
+        run: bash ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: shancai-bujing-arm64-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="campus_route_title">校区选点</string>
+    <string name="campus_manual_title">手动绘制</string>
+    <string name="campus_north_label">北校 · 迎泽</string>
+    <string name="campus_south_label">南校 · 坞城</string>
+    <string name="campus_home_subtitle">迎泽校区 · 坞城校区</string>
+    <string name="campus_home_prompt">选校区与两个路标，自动接入操场一圈</string>
+    <string name="campus_manual_summary">在校区地图上逐点画线</string>
+    <string name="campus_library_title">路线库</string>
+    <string name="campus_library_summary">查看和管理本机路线</string>
+    <string name="campus_home_legal">查看免责声明</string>
+    <string name="campus_back">返回</string>
+    <string name="campus_save">保存到路线库</string>
+    <string name="campus_save_title">确认保存路线</string>
+    <string name="campus_track_suffix">（操场一圈）</string>
+    <string name="campus_saved_route_name">%1$s｜%2$s</string>
+    <string name="campus_save_done">路线已保存</string>
+    <string name="campus_save_failed">保存失败，请重试</string>
+    <string name="campus_route_need_points">请先选择本校区的两个不同路标</string>
+    <string name="campus_manual_need_points">请先绘制至少两个点</string>
+    <string name="campus_route_invalid">无法保存此路线，请重新选点</string>
+    <string name="campus_map_loading">校区地图正在加载，请稍候</string>
+    <string name="campus_open_link_failed">找不到可打开链接的浏览器</string>
+    <string name="campus_license_note">山西财经大学校园路线 · 独立开源项目</string>
+    <string name="campus_contact_qq">联系作者 · QQ</string>
+    <string name="campus_contact_qq_number">479913190</string>
+    <string name="campus_contact_qq_copied">已复制 QQ 号</string>
+    <string name="campus_contact_email">联系作者 · 邮箱</string>
+    <string name="campus_contact_email_address">andyzhao722@gmail.com</string>
+    <string name="campus_contact_mailto">mailto:andyzhao722@gmail.com</string>
+    <string name="campus_ai_recharge">AI 会员充值</string>
+    <string name="campus_ai_website">xiaotianer.cc</string>
+    <string name="campus_ai_url">https://xiaotianer.cc</string>
+    <string name="campus_project_releases">https://github.com/Xiaotian69/shancai-bujing/releases</string>
+    <string name="campus_contact_title">联系作者</string>
+    <string name="campus_contact_qq_line">QQ · 479913190</string>
+    <string name="campus_contact_email_line">邮箱 · andyzhao722@gmail.com</string>
+    <string name="campus_ai_recharge_line">AI 会员充值 · xiaotianer.cc</string>
+</resources>
