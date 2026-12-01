@@ -202,6 +202,18 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
     "yzdorm8": [
       "学校 · 迎泽 8 号楼临南内环街",
       "https://xxgk.sxufe.edu.cn/info/1022/8363.htm"
+    ],
+    "yz-yiban": [
+      "山财易班视觉设计部 · 迎泽校区示意图（用户提供）",
+      ""
+    ],
+    "wc-yiban": [
+      "山财易班视觉设计部 · 坞城校区示意图（用户提供）",
+      ""
+    ],
+    "jiyalou": [
+      "学校档案馆 · 积雅楼校史馆",
+      "https://dag.sxufe.edu.cn/info/1125/1944.htm"
     ]
   },
   "campuses": [
@@ -332,12 +344,20 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           37.8385223
         ],
         "westgate": [
-          112.546484,
-          37.839435
+          112.5464464,
+          37.8390282
         ],
         "library": [
           112.5478932,
           37.8390524
+        ],
+        "dorm7front": [
+          112.5482749,
+          37.8399049
+        ],
+        "dorm5front": [
+          112.5468552,
+          37.8385248
         ]
       },
       "edges": [
@@ -372,14 +392,6 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "name": "南门及校内南侧路",
           "evidence": "mapped",
           "meters": 48.64
-        },
-        {
-          "id": "westbottom:westsouth",
-          "a": "westbottom",
-          "b": "westsouth",
-          "name": "南门及校内南侧路",
-          "evidence": "mapped",
-          "meters": 37.34
         },
         {
           "id": "gatebend:plaza_se",
@@ -558,28 +570,12 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "meters": 101.77
         },
         {
-          "id": "westgate:westmid",
-          "a": "westgate",
-          "b": "westmid",
-          "name": "西侧道路",
-          "evidence": "approx",
-          "meters": 17.06
-        },
-        {
           "id": "bath_s:bathbend",
           "a": "bath_s",
           "b": "bathbend",
           "name": "生活区环路",
           "evidence": "mapped",
           "meters": 41.46
-        },
-        {
-          "id": "bathbend:dorm7",
-          "a": "bathbend",
-          "b": "dorm7",
-          "name": "生活区环路",
-          "evidence": "mapped",
-          "meters": 57.48
         },
         {
           "id": "dorm7:dormupper",
@@ -636,6 +632,46 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "name": "操场西侧",
           "evidence": "approx",
           "meters": 36.66
+        },
+        {
+          "id": "bathbend:dorm7front",
+          "a": "bathbend",
+          "b": "dorm7front",
+          "name": "生活区环路",
+          "evidence": "mapped",
+          "meters": 27.66
+        },
+        {
+          "id": "dorm7:dorm7front",
+          "a": "dorm7front",
+          "b": "dorm7",
+          "name": "生活区环路",
+          "evidence": "mapped",
+          "meters": 30.7
+        },
+        {
+          "id": "dorm5front:westsouth",
+          "a": "westsouth",
+          "b": "dorm5front",
+          "name": "南门及校内南侧路",
+          "evidence": "mapped",
+          "meters": 14.17
+        },
+        {
+          "id": "dorm5front:westbottom",
+          "a": "dorm5front",
+          "b": "westbottom",
+          "name": "南门及校内南侧路",
+          "evidence": "mapped",
+          "meters": 23.16
+        },
+        {
+          "name": "迎泽西门校内接入",
+          "evidence": "approx",
+          "id": "westbranch:westgate",
+          "a": "westgate",
+          "b": "westbranch",
+          "meters": 20.31
         }
       ],
       "landmarks": [
@@ -739,155 +775,213 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "note": "地图标注为男浴室，作为生活区建筑参照。"
         },
         {
-          "id": "yz-west",
-          "name": "西侧学生公寓区",
-          "kind": "dorm",
-          "accessNode": "crosswest",
-          "position": [
-            112.5468874,
-            37.8393087
-          ],
-          "evidence": "area",
-          "sources": [
-            "yzhints",
-            "imagery"
-          ],
-          "note": "3、4、6 号楼的区域线索；具体楼栋和入口需核。"
-        },
-        {
           "id": "yz-d7",
-          "name": "7号公寓一带",
+          "name": "7号学生公寓",
           "kind": "dorm",
-          "accessNode": "dorm7",
+          "accessNode": "dorm7front",
           "position": [
-            112.5487159,
-            37.8397956
+            112.5482749,
+            37.8398244
           ],
           "evidence": "area",
           "sources": [
-            "yzdorm378",
-            "yzhints",
+            "yz-yiban",
             "imagery"
           ],
-          "note": "按食堂、求真楼、操场的相邻关系定位到一带；楼牌需核。"
+          "note": "按校园示意图的楼号与楼外道路对应。"
         },
         {
           "id": "yz-d9",
-          "name": "9号公寓一带",
+          "name": "9号学生公寓",
           "kind": "dorm",
-          "accessNode": "bath_s",
+          "accessNode": "bathbend",
           "position": [
-            112.5478232,
-            37.8395777
+            112.5477532,
+            37.8398529
           ],
           "evidence": "area",
           "sources": [
-            "yzhints",
-            "amap",
+            "yz-yiban",
             "imagery"
           ],
-          "note": "按宿舍邻近澡堂、便利店的线索定位到一带；楼牌需核。"
+          "note": "按校园示意图的楼号与楼外道路对应。"
         },
         {
           "id": "yz-white",
-          "name": "小白楼（八号楼教室）",
+          "name": "小白楼（8号楼教室）",
           "kind": "teaching",
-          "accessNode": null,
-          "position": null,
-          "evidence": "pending",
+          "accessNode": "westlib",
+          "position": [
+            112.5478072,
+            37.8384251
+          ],
+          "evidence": "area",
           "sources": [
+            "yz-yiban",
             "teach",
             "yzdorm8"
           ],
-          "note": "教学场所对照表有名称；需与临街 8 号公寓楼的实际楼牌及入口一并核对。"
+          "note": "按学校教学场所对照表与迎泽示意图，对应 8 号楼附近道路。"
         },
         {
           "id": "yz-d1",
           "name": "1号学生公寓",
           "kind": "dorm",
-          "accessNode": null,
-          "position": null,
-          "evidence": "pending",
-          "sources": [
-            "yzdorm14"
+          "accessNode": "westnw",
+          "position": [
+            112.5468336,
+            37.8398722
           ],
-          "note": "楼号有来源，暂无可信的单栋落点。"
+          "evidence": "area",
+          "sources": [
+            "yz-yiban",
+            "imagery"
+          ],
+          "note": "按校园示意图的楼号与楼外道路对应。"
         },
         {
           "id": "yz-d2",
           "name": "2号学生公寓",
           "kind": "dorm",
-          "accessNode": null,
-          "position": null,
-          "evidence": "pending",
-          "sources": [
-            "yzhints"
+          "accessNode": "westmid",
+          "position": [
+            112.5464732,
+            37.8395451
           ],
-          "note": "楼号有来源，暂无可信的单栋落点。"
+          "evidence": "area",
+          "sources": [
+            "yz-yiban",
+            "imagery"
+          ],
+          "note": "按校园示意图的楼号与楼外道路对应。"
         },
         {
           "id": "yz-d3",
           "name": "3号学生公寓",
           "kind": "dorm",
-          "accessNode": null,
-          "position": null,
-          "evidence": "pending",
-          "sources": [
-            "yzdorm378",
-            "yzhints"
+          "accessNode": "westbranch",
+          "position": [
+            112.5464733,
+            37.839185
           ],
-          "note": "楼号有来源，暂无可信的单栋落点。 可先选西侧学生公寓区。"
+          "evidence": "area",
+          "sources": [
+            "yz-yiban",
+            "imagery"
+          ],
+          "note": "按校园示意图的楼号与楼外道路对应。"
         },
         {
           "id": "yz-d4",
           "name": "4号学生公寓",
           "kind": "dorm",
-          "accessNode": null,
-          "position": null,
-          "evidence": "pending",
-          "sources": [
-            "yzdorm14",
-            "yzhints"
+          "accessNode": "westsouth",
+          "position": [
+            112.5464841,
+            37.8386469
           ],
-          "note": "楼号有来源，暂无可信的单栋落点。 可先选西侧学生公寓区。"
+          "evidence": "area",
+          "sources": [
+            "yz-yiban",
+            "imagery"
+          ],
+          "note": "按校园示意图的楼号与楼外道路对应。"
         },
         {
           "id": "yz-d5",
           "name": "5号学生公寓",
           "kind": "dorm",
-          "accessNode": null,
-          "position": null,
-          "evidence": "pending",
-          "sources": [
-            "yzdorm5"
+          "accessNode": "dorm5front",
+          "position": [
+            112.5468499,
+            37.8384189
           ],
-          "note": "楼号有来源，暂无可信的单栋落点。"
+          "evidence": "area",
+          "sources": [
+            "yz-yiban",
+            "imagery"
+          ],
+          "note": "按校园示意图的楼号与楼外道路对应。"
         },
         {
           "id": "yz-d6",
           "name": "6号学生公寓",
           "kind": "dorm",
-          "accessNode": null,
-          "position": null,
-          "evidence": "pending",
-          "sources": [
-            "yzdorm6",
-            "yzhints"
+          "accessNode": "westbranch",
+          "position": [
+            112.5469089,
+            37.839063
           ],
-          "note": "楼号有来源，暂无可信的单栋落点。 可先选西侧学生公寓区。"
+          "evidence": "area",
+          "sources": [
+            "yz-yiban",
+            "imagery"
+          ],
+          "note": "按校园示意图的楼号与楼外道路对应。"
         },
         {
           "id": "yz-d8",
           "name": "8号学生公寓",
           "kind": "dorm",
-          "accessNode": null,
-          "position": null,
-          "evidence": "pending",
-          "sources": [
-            "yzdorm378",
-            "yzdorm8"
+          "accessNode": "westlib",
+          "position": [
+            112.5476942,
+            37.8384122
           ],
-          "note": "楼号有来源，暂无可信的单栋落点。 学校公告说明一层临南内环街。"
+          "evidence": "area",
+          "sources": [
+            "yz-yiban",
+            "imagery"
+          ],
+          "note": "按校园示意图的楼号与楼外道路对应。"
+        },
+        {
+          "id": "yz-westgate",
+          "name": "迎泽西门",
+          "kind": "landmark",
+          "accessNode": "westgate",
+          "position": [
+            112.5464464,
+            37.8390282
+          ],
+          "evidence": "area",
+          "note": "3 号和 4 号公寓之间的校园西侧出入口。",
+          "sources": [
+            "yz-yiban",
+            "imagery"
+          ]
+        },
+        {
+          "id": "yz-fountain",
+          "name": "南门喷泉",
+          "kind": "landmark",
+          "accessNode": "plaza_se",
+          "position": [
+            112.5483449,
+            37.838761
+          ],
+          "evidence": "area",
+          "note": "南门内广场，路线使用广场周边道路。",
+          "sources": [
+            "yz-yiban",
+            "imagery"
+          ]
+        },
+        {
+          "id": "yz-information",
+          "name": "信息中心",
+          "kind": "landmark",
+          "accessNode": "plaza_ne",
+          "position": [
+            112.5489204,
+            37.8389105
+          ],
+          "evidence": "area",
+          "note": "求真楼东南、南门广场东侧的建筑区域。",
+          "sources": [
+            "yz-yiban",
+            "imagery"
+          ]
         }
       ],
       "backdrop": [
@@ -1427,32 +1521,6 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "kind": "building",
           "geometry": [
             [
-              112.5463981,
-              37.8384857
-            ],
-            [
-              112.5481675,
-              37.8384895
-            ],
-            [
-              112.5481675,
-              37.8383115
-            ],
-            [
-              112.5463981,
-              37.8383077
-            ],
-            [
-              112.5463981,
-              37.8384857
-            ]
-          ],
-          "name": ""
-        },
-        {
-          "kind": "building",
-          "geometry": [
-            [
               112.5475758,
               37.8396831
             ],
@@ -1474,6 +1542,58 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
             ]
           ],
           "name": ""
+        },
+        {
+          "kind": "building",
+          "name": "",
+          "geometry": [
+            [
+              112.5463981,
+              37.8384857
+            ],
+            [
+              112.5471026,
+              37.8384872
+            ],
+            [
+              112.5471027,
+              37.8383092
+            ],
+            [
+              112.5463981,
+              37.8383077
+            ],
+            [
+              112.5463981,
+              37.8384857
+            ]
+          ]
+        },
+        {
+          "kind": "building",
+          "name": "",
+          "geometry": [
+            [
+              112.5471349,
+              37.8384873
+            ],
+            [
+              112.5481675,
+              37.8384895
+            ],
+            [
+              112.5481675,
+              37.8383115
+            ],
+            [
+              112.5471349,
+              37.8383093
+            ],
+            [
+              112.5471349,
+              37.8384873
+            ]
+          ]
         }
       ],
       "presets": [
@@ -1483,9 +1603,9 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "yz-track"
         ],
         [
-          "北图 · 公寓西区",
+          "北图 · 6号公寓",
           "yz-lib",
-          "yz-west"
+          "yz-d6"
         ],
         [
           "南门 · 升旗区",
@@ -1493,7 +1613,7 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "yz-flag"
         ]
       ],
-      "note": "迎泽公开资料能定位教学楼和操场。单栋公寓位置仍有缺口，区域点和待核楼栋已单独标注。",
+      "note": "迎泽 1–9 号学生公寓、西门和楼栋相对位置依据山财易班示意图。手动绘制可直接点图。",
       "trackLoop": {
         "name": "迎泽体育场一圈",
         "accessNode": "fieldfront",
@@ -2038,6 +2158,30 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
         "li_wbend": [
           112.5792232,
           37.7856507
+        ],
+        "d18front": [
+          112.5842797,
+          37.7904708
+        ],
+        "d17front": [
+          112.5839202,
+          37.7895929
+        ],
+        "d16front": [
+          112.5839256,
+          37.7891223
+        ],
+        "lib_walk_s": [
+          112.5846287,
+          37.7891227
+        ],
+        "south_gate_path": [
+          112.5847845,
+          37.7884826
+        ],
+        "south_gate2": [
+          112.584908,
+          37.7882028
         ]
       },
       "edges": [
@@ -2320,14 +2464,6 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "name": "云槐道、明德路",
           "evidence": "mapped",
           "meters": 55.18
-        },
-        {
-          "id": "east_path:east_s2",
-          "a": "east_s2",
-          "b": "east_path",
-          "name": "云槐道、明德路",
-          "evidence": "mapped",
-          "meters": 100.89
         },
         {
           "id": "east_s2:east_top",
@@ -2698,14 +2834,6 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "meters": 48.66
         },
         {
-          "id": "bxgate:east_walk",
-          "a": "bxgate",
-          "b": "east_walk",
-          "name": "博学楼至明德路外侧",
-          "evidence": "approx",
-          "meters": 164.07
-        },
-        {
           "id": "east_path:east_walk",
           "a": "east_walk",
           "b": "east_path",
@@ -3000,6 +3128,70 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "name": "立信楼南院西门路",
           "evidence": "mapped",
           "meters": 23.59
+        },
+        {
+          "id": "d18front:east_s2",
+          "a": "east_s2",
+          "b": "d18front",
+          "name": "云槐道、明德路",
+          "evidence": "mapped",
+          "meters": 60.33
+        },
+        {
+          "id": "d18front:east_path",
+          "a": "d18front",
+          "b": "east_path",
+          "name": "云槐道、明德路",
+          "evidence": "mapped",
+          "meters": 40.55
+        },
+        {
+          "id": "d17front:east_walk",
+          "a": "east_walk",
+          "b": "d17front",
+          "name": "博学楼至明德路外侧",
+          "evidence": "approx",
+          "meters": 37.72
+        },
+        {
+          "id": "d16front:d17front",
+          "a": "d17front",
+          "b": "d16front",
+          "name": "博学楼至明德路外侧",
+          "evidence": "approx",
+          "meters": 52.33
+        },
+        {
+          "id": "bxgate:d16front",
+          "a": "d16front",
+          "b": "bxgate",
+          "name": "博学楼至明德路外侧",
+          "evidence": "approx",
+          "meters": 74.02
+        },
+        {
+          "name": "图书馆外侧至南二门",
+          "evidence": "approx",
+          "id": "lib_walk_s:libfork",
+          "a": "libfork",
+          "b": "lib_walk_s",
+          "meters": 102.78
+        },
+        {
+          "name": "图书馆外侧至南二门",
+          "evidence": "approx",
+          "id": "lib_walk_s:south_gate_path",
+          "a": "lib_walk_s",
+          "b": "south_gate_path",
+          "meters": 72.48
+        },
+        {
+          "name": "图书馆外侧至南二门",
+          "evidence": "approx",
+          "id": "south_gate2:south_gate_path",
+          "a": "south_gate_path",
+          "b": "south_gate2",
+          "meters": 32.95
         }
       ],
       "landmarks": [
@@ -3191,19 +3383,20 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
         },
         {
           "id": "wc-oldlib",
-          "name": "旧图书馆建筑一带",
+          "name": "积雅楼（校史馆）",
           "kind": "landmark",
           "accessNode": "oldlib",
           "position": [
             112.5806991,
             37.7906634
           ],
-          "evidence": "area",
+          "evidence": "located",
           "sources": [
-            "wcplan",
-            "imagery"
+            "wc-yiban",
+            "jiyalou",
+            "osm"
           ],
-          "note": "教务部旧图标作图书馆；现名和用途待核。"
+          "note": "使用积雅楼南侧道路。"
         },
         {
           "id": "wc-ntrack",
@@ -3290,7 +3483,7 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
         },
         {
           "id": "wc-northgate",
-          "name": "坞城北院北门",
+          "name": "北二门（坞城北院）",
           "kind": "landmark",
           "accessNode": "ngate",
           "position": [
@@ -3301,13 +3494,14 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "sources": [
             "wcplan",
             "osm",
-            "amap"
+            "amap",
+            "wc-yiban"
           ],
           "note": "南中环街侧。"
         },
         {
           "id": "wc-westgate",
-          "name": "坞城北院西门",
+          "name": "西一门（坞城北院）",
           "kind": "landmark",
           "accessNode": "westgate",
           "position": [
@@ -3318,13 +3512,14 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "sources": [
             "wcplan",
             "osm",
-            "imagery"
+            "imagery",
+            "wc-yiban"
           ],
           "note": "坞城路侧。"
         },
         {
           "id": "wc-southwestgate",
-          "name": "坞城南院西门",
+          "name": "西二门（坞城南院）",
           "kind": "landmark",
           "accessNode": "li_wgate",
           "position": [
@@ -3335,7 +3530,8 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "sources": [
             "wc2024",
             "amap",
-            "imagery"
+            "imagery",
+            "wc-yiban"
           ],
           "note": "坞城南路侧立信楼入口方向。"
         },
@@ -3462,52 +3658,52 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "id": "wc-d1",
           "name": "1号学生公寓",
           "kind": "dorm",
-          "accessNode": "trackturn",
+          "accessNode": "d1e",
           "position": [
-            112.5820092,
-            37.7894899
+            112.5822829,
+            37.7894901
           ],
-          "evidence": "located",
+          "evidence": "area",
           "sources": [
+            "wc-yiban",
             "wcplan",
-            "osm",
-            "amap"
+            "osm"
           ],
-          "note": "楼外相邻道路。"
+          "note": "公寓东侧接入点。"
         },
         {
           "id": "wc-d2",
           "name": "2号学生公寓",
           "kind": "dorm",
-          "accessNode": "d2w",
+          "accessNode": "d2e",
           "position": [
-            112.5820092,
-            37.7890659
+            112.582283,
+            37.7890661
           ],
-          "evidence": "located",
+          "evidence": "area",
           "sources": [
+            "wc-yiban",
             "wcplan",
-            "osm",
-            "imagery"
+            "osm"
           ],
-          "note": "楼外相邻道路。"
+          "note": "公寓东侧接入点。"
         },
         {
           "id": "wc-d3",
           "name": "3号学生公寓",
           "kind": "dorm",
-          "accessNode": "d3w",
+          "accessNode": "d3e",
           "position": [
-            112.5820093,
-            37.7886801
+            112.582283,
+            37.7886803
           ],
-          "evidence": "located",
+          "evidence": "area",
           "sources": [
+            "wc-yiban",
             "wcplan",
-            "osm",
-            "amap"
+            "osm"
           ],
-          "note": "楼外相邻道路。"
+          "note": "公寓东侧接入点。"
         },
         {
           "id": "wc-d4",
@@ -3647,26 +3843,18 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "id": "wc-d18",
           "name": "18号学生公寓",
           "kind": "dorm",
-          "accessNode": null,
-          "position": null,
-          "evidence": "pending",
+          "accessNode": "d18front",
+          "position": [
+            112.5836249,
+            37.7903432
+          ],
+          "evidence": "area",
           "sources": [
+            "wc-yiban",
+            "imagery",
             "wc18"
           ],
-          "note": "校方公告确认楼号，尚未核实落点。"
-        },
-        {
-          "id": "wc-eastwings",
-          "name": "公寓东西分栋及其他楼号",
-          "kind": "dorm",
-          "accessNode": null,
-          "position": null,
-          "evidence": "pending",
-          "sources": [
-            "wc1w3w",
-            "wc18"
-          ],
-          "note": "旧图沿用 1–11 号。若产品需按东西楼或新楼号区分，请用现行公寓图核对。"
+          "note": "按示意图位于图书馆西侧，使用相邻道路接入。"
         },
         {
           "id": "wc-planned",
@@ -3679,6 +3867,105 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
             "wcnew"
           ],
           "note": "拟建项目，待确认建成启用后再定位。"
+        },
+        {
+          "id": "wc-d1w",
+          "name": "1号西楼（1西）",
+          "kind": "dorm",
+          "accessNode": "trackturn",
+          "position": [
+            112.5818481,
+            37.7894898
+          ],
+          "evidence": "area",
+          "note": "公寓西侧接入点。",
+          "sources": [
+            "wc-yiban",
+            "wc1w3w",
+            "osm"
+          ]
+        },
+        {
+          "id": "wc-d2w",
+          "name": "2号西楼（2西）",
+          "kind": "dorm",
+          "accessNode": "d2w",
+          "position": [
+            112.5818482,
+            37.7890658
+          ],
+          "evidence": "area",
+          "note": "公寓西侧接入点。",
+          "sources": [
+            "wc-yiban",
+            "wc1w3w",
+            "osm"
+          ]
+        },
+        {
+          "id": "wc-d3w",
+          "name": "3号西楼（3西）",
+          "kind": "dorm",
+          "accessNode": "d3w",
+          "position": [
+            112.5818482,
+            37.78868
+          ],
+          "evidence": "area",
+          "note": "公寓西侧接入点。",
+          "sources": [
+            "wc-yiban",
+            "wc1w3w",
+            "osm"
+          ]
+        },
+        {
+          "id": "wc-d16",
+          "name": "16号学生公寓",
+          "kind": "dorm",
+          "accessNode": "d16front",
+          "position": [
+            112.5835713,
+            37.7891221
+          ],
+          "evidence": "area",
+          "note": "按示意图位于图书馆西侧，使用相邻道路接入。",
+          "sources": [
+            "wc-yiban",
+            "imagery"
+          ]
+        },
+        {
+          "id": "wc-d17",
+          "name": "17号学生公寓",
+          "kind": "dorm",
+          "accessNode": "d17front",
+          "position": [
+            112.5835927,
+            37.7896012
+          ],
+          "evidence": "area",
+          "note": "按示意图位于图书馆西侧，使用相邻道路接入。",
+          "sources": [
+            "wc-yiban",
+            "imagery"
+          ]
+        },
+        {
+          "id": "wc-southgate2",
+          "name": "南二门（坞城北院）",
+          "kind": "landmark",
+          "accessNode": "south_gate2",
+          "position": [
+            112.584908,
+            37.7882028
+          ],
+          "evidence": "area",
+          "note": "晋阳街北侧，图书馆方向。",
+          "sources": [
+            "wc-yiban",
+            "imagery"
+          ]
         }
       ],
       "backdrop": [
@@ -4810,7 +5097,7 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
           "wc-kx"
         ]
       ],
-      "note": "北院与南院之间经晋阳街连接。跨院路线需确认人行连接和两侧校门当日开放。",
+      "note": "坞城南北院和学生公寓楼号参考山财易班校园示意图。跨院路线在地图上标出晋阳街连接。",
       "trackLoop": {
         "name": "坞城北院体育场一圈",
         "accessNode": "trackne",
@@ -5280,7 +5567,7 @@ function renderMap() {
         if (place.id !== aSelect.value && place.id !== bSelect.value) drawMarker(place,project,false,'');
     }
     const named = campus.id === 'yingze'
-        ? ['yz-qz','yz-lib','yz-track','yz-gate','yz-west']
+        ? ['yz-qz','yz-lib','yz-track','yz-gate','yz-westgate']
         : ['wc-xd','wc-kx','wc-lx','wc-ntrack','wc-westgate','wc-activity','wc-bx'];
     for (const place of places) {
         const side = place.id === aSelect.value ? 'A' : place.id === bSelect.value ? 'B' : '';
@@ -5316,8 +5603,7 @@ function update() {
     if (route?.trackSharedMeters > 0) repeats.push('进出操场共用约 ' + meters(route.trackSharedMeters));
     byId('repeat-note').textContent = repeats.join(' · ');
     const observations = [];
-    if (route?.approximate) observations.push('虚线含待核道路；通行以现场为准。');
-    if (withTrack && route) observations.push('操场入口需现场核对。');
+    if (route?.approximate) observations.push('橙色虚线为示意连接。');
     for (const spot of [first,second]) {
         if (spot?.evidence === 'area') observations.push(spot.name + '为区域参考点。');
     }
@@ -5365,7 +5651,7 @@ function loadCampus(id) {
     }));
     const pending = campus.landmarks.filter(p => !p.accessNode);
     byId('campus-note').textContent = campus.note;
-    byId('catalog-label').textContent = '未定位楼栋与资料 · ' + pending.length + ' 项待核';
+    byId('catalog-label').textContent = '校区资料与地图来源';
     byId('pending-list').replaceChildren(...pending.map(p => element('li',p.name + ' · ' + p.note)));
     const ids = new Set(['osm','imagery',...campus.landmarks.flatMap(p => p.sources)]);
     byId('sources').replaceChildren(...[...ids].map(id => {
@@ -5375,7 +5661,7 @@ function loadCampus(id) {
         anchor.href = url;
         anchor.target = '_blank';
         anchor.rel = 'noreferrer';
-        item.append(anchor);
+        item.append(url ? anchor : document.createTextNode(title));
         return item;
     }));
     update();

@@ -66,8 +66,8 @@ android {
         applicationId "com.shancai.bujing"
         minSdkVersion 28
         targetSdkVersion 36
-        versionCode 10000
-        versionName 'v1.0.0' // https://semver.org/lang/zh-CN/
+        versionCode 10001
+        versionName 'v1.0.1' // https://semver.org/lang/zh-CN/
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += ['zh', 'zh-rCN', 'en', 'en-rUS']
         ndk {

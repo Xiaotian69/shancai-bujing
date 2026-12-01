@@ -4,6 +4,8 @@
 
 [查看版本与安装包](https://github.com/Xiaotian69/shancai-bujing/releases) · [从源码构建](docs/build-guide.md) · [校园路线数据](docs/campus-route-data.md)
 
+本版按山财易班校园示意图补录迎泽 1–9 号公寓和西门，以及坞城 1 西、2 西、3 西、16–18 号公寓、积雅楼及校门标注。
+
 ## 界面预览
 
 <table>
