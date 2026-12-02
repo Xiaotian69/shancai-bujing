@@ -129,9 +129,4 @@
             app:key="setting_reg_code"
             app:iconSpaceReserved="false"/>
     </PreferenceCategory>
-    <Preference
-        app:key="classic_contact"
-        app:title="@string/classic_contact_title"
-        app:summary="@string/classic_contact_body"
-        app:selectable="false" />
 </PreferenceScreen>

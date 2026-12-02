@@ -209,7 +209,4 @@
     <string name="setting_reference_link_summary">https://github.com/DuckXiu/GoGoGo</string>
     <string name="setting_project_link">项目链接</string>
     <string name="setting_project_link_summary">https://github.com/Xiaotian69/shancai-bujing</string>
-    <string name="classic_release_url">https://github.com/Xiaotian69/shancai-bujing/releases</string>
-    <string name="classic_contact_title">联系作者</string>
-    <string name="classic_contact_body">QQ 479913190\n邮箱 andyzhao722@gmail.com\nAI 会员充值 xiaotianer.cc</string>
 </resources>

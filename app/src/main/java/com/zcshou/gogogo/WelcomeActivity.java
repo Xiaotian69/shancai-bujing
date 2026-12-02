@@ -292,8 +292,8 @@ public class WelcomeActivity extends AppCompatActivity {
 
             @Override
             public void updateDrawState(TextPaint ds) {
-                ds.setColor(getResources().getColor(R.color.colorPrimary, WelcomeActivity.this.getTheme()));
-                ds.setUnderlineText(false);
+                ds.setColor(ds.linkColor);
+                ds.setUnderlineText(true);
             }
         };
         int agreement_start = str.indexOf("《");
@@ -307,8 +307,8 @@ public class WelcomeActivity extends AppCompatActivity {
 
             @Override
             public void updateDrawState(TextPaint ds) {
-                ds.setColor(getResources().getColor(R.color.colorPrimary, WelcomeActivity.this.getTheme()));
-                ds.setUnderlineText(false);
+                ds.setColor(ds.linkColor);
+                ds.setUnderlineText(true);
             }
         };
         int privacy_start = str.indexOf("《", agreement_end);

@@ -8,6 +8,11 @@
 2. 在「路线模拟」中选择本地路线，可按速度或步频在地图上查看移动进度。
 3. 「版本发布」打开山财步径的 GitHub Releases。
 
+在「我的」可以复制作者 QQ `479913190`、打开邮箱或访问 AI 会员充值网站。这里也有 CampusSign 入口和安装包交流群。
+
+- [作者邮箱](mailto:andyzhao722@gmail.com) · [AI 会员充值](https://xiaotianer.cc)
+- [CampusSign](https://github.com/Xiaotian69/CampusSign) · QQ 群 `1129941030`
+
 ## 系统支持
 
 | 系统 | 安装方式 |

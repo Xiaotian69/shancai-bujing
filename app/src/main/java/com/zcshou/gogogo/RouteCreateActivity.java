@@ -59,6 +59,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class RouteCreateActivity extends BaseActivity {
+    public static final String EXTRA_CAMPUS_SEARCH = "campus_search";
     private static final String POI_NAME = "poi_name";
     private static final String POI_ADDRESS = "poi_address";
     private static final String POI_LONGITUDE = "poi_longitude";
@@ -72,6 +73,7 @@ public class RouteCreateActivity extends BaseActivity {
     private ExecutorService ioExecutor;
     private PoiSearch poiSearch;
     private String currentCity = "";
+    private boolean campusSearch;
     private LinearLayout searchResultContainer;
     private ListView searchResultList;
 
@@ -92,7 +94,8 @@ public class RouteCreateActivity extends BaseActivity {
 
         initMap();
         initButtons();
-        initSearch();
+        campusSearch = getIntent().getBooleanExtra(EXTRA_CAMPUS_SEARCH, false);
+        initSearch(savedInstanceState == null && campusSearch);
         initLocationClient();
         observeRoutePoints();
     }
@@ -164,7 +167,7 @@ public class RouteCreateActivity extends BaseActivity {
         locationButton.setOnClickListener(v -> moveToCurrentLocation());
     }
 
-    private void initSearch() {
+    private void initSearch(boolean searchCampus) {
         SearchView searchView = findViewById(R.id.route_create_search_view);
         searchResultContainer = findViewById(R.id.route_search_result_container);
         searchResultList = findViewById(R.id.route_search_result_list);
@@ -235,6 +238,9 @@ public class RouteCreateActivity extends BaseActivity {
                 return true;
             }
         });
+        if (searchCampus) {
+            searchView.setQuery(getString(R.string.campus_search_query), false);
+        }
     }
 
     private void requestPoiSearch(String keyword) {
@@ -242,14 +248,15 @@ public class RouteCreateActivity extends BaseActivity {
             return;
         }
         try {
-            String city = TextUtils.isEmpty(currentCity) ? "北京" : currentCity;
+            String city = campusSearch ? getString(R.string.campus_search_city)
+                    : (TextUtils.isEmpty(currentCity) ? "北京" : currentCity);
             poiSearch.searchInCity(
                     new PoiCitySearchOption()
                             .city(city)
                             .keyword(keyword)
                             .pageCapacity(20)
                             .pageNum(0)
-                            .cityLimit(false)
+                            .cityLimit(campusSearch)
                             .isReturnAddr(true)
             );
         } catch (Exception ignored) {
@@ -295,7 +302,9 @@ public class RouteCreateActivity extends BaseActivity {
                 if (!TextUtils.isEmpty(bdLocation.getCity())) {
                     currentCity = bdLocation.getCity();
                 }
-                baiduMap.animateMapStatus(MapStatusUpdateFactory.newLatLngZoom(currentLocation, 18f));
+                if (!campusSearch) {
+                    baiduMap.animateMapStatus(MapStatusUpdateFactory.newLatLngZoom(currentLocation, 18f));
+                }
             }
         });
         LocationClientOption option = new LocationClientOption();

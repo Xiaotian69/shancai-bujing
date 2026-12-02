@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/colorPrimary" app:cardCornerRadius="22dp"
+            app:cardElevation="0dp" app:strokeWidth="0dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="22dp">
+                <ImageView android:layout_width="62dp" android:layout_height="62dp"
+                    android:importantForAccessibility="no" android:src="@drawable/ic_campus_mark" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="13dp" android:text="@string/app_name" android:textColor="#FFF8EB"
+                    android:textSize="30sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:text="@string/campus_home_subtitle"
+                    android:textColor="#F3D7CB" android:textSize="14sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="13dp" android:text="@string/campus_home_prompt"
+                    android:textColor="#FFF0DF" android:textSize="14sp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/open_campus_routes" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:text="@string/campus_route_title"
+                    android:textColor="#562638" app:backgroundTint="#F8D9B0" app:cornerRadius="11dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="13dp" android:baselineAligned="false" android:orientation="horizontal">
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_route_create" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="118dp" android:layout_marginEnd="6dp" android:clickable="true" android:focusable="true"
+                app:cardBackgroundColor="@color/surfaceCard" app:cardCornerRadius="15dp" app:cardElevation="0dp"
+                app:strokeColor="@color/surfaceStroke" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:gravity="center_vertical" android:orientation="vertical" android:padding="14dp">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/campus_manual_title" android:textColor="@color/colorPrimary"
+                        android:textSize="18sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp" android:text="@string/campus_manual_summary"
+                        android:textColor="@color/textSecondary" android:textSize="13sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_route_library" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="118dp" android:layout_marginStart="6dp" android:clickable="true" android:focusable="true"
+                app:cardBackgroundColor="@color/surfaceCard" app:cardCornerRadius="15dp" app:cardElevation="0dp"
+                app:strokeColor="@color/surfaceStroke" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:gravity="center_vertical" android:orientation="vertical" android:padding="14dp">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/campus_library_title" android:textColor="@color/colorPrimary"
+                        android:textSize="18sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp" android:text="@string/campus_library_summary"
+                        android:textColor="@color/textSecondary" android:textSize="13sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_route_run" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="13dp" android:clickable="true" android:focusable="true"
+            app:cardBackgroundColor="@color/surfaceCard" app:cardCornerRadius="15dp" app:cardElevation="0dp"
+            app:strokeColor="@color/surfaceStroke" app:strokeWidth="1dp">
+            <include layout="@layout/item_home_card_route_run" />
+        </com.google.android.material.card.MaterialCardView>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="17dp" android:text="@string/campus_license_note"
+            android:textColor="@color/textSecondary" android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
