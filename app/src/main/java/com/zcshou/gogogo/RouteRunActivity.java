@@ -12,10 +12,6 @@ import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.graphics.drawable.GradientDrawable;
-import android.hardware.Sensor;
-import android.hardware.SensorEvent;
-import android.hardware.SensorEventListener;
-import android.hardware.SensorManager;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
@@ -45,6 +41,7 @@ import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
+import android.widget.RelativeLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Spinner;
@@ -96,6 +93,7 @@ import com.acooldog.toolbox.utils.SearchSortUtils;
 import com.elvishew.xlog.XLog;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -115,23 +113,31 @@ public class RouteRunActivity extends BaseActivity {
     private static final int MAX_EDITABLE_ROUTE_VERTICES = 24;
     private static final double ROUTE_INSERT_MAX_DISTANCE_METERS = 20d;
     private static final float ROUTE_INSERT_SCREEN_HIT_SLOP_DP = 28f;
+    private static final List<String> ROUTE_INPUT_MODES = Arrays.asList(
+            SimulationPrefsStore.ROUTE_MODE_PACE,
+            SimulationPrefsStore.ROUTE_MODE_SPEED,
+            SimulationPrefsStore.ROUTE_MODE_CADENCE
+    );
 
     private RouteRunViewModel viewModel;
     private MapView mapView;
+    private RouteSimulationPreview offlinePreview;
     private BaiduMap baiduMap;
     private TextView currentRouteView;
     private TextView routeEditHintView;
     private View panelContentLayout;
     private View bottomControlLayout;
     private Spinner simulationModeSpinner;
+    private View paceControlLayout;
     private View speedControlLayout;
     private View cadenceControlLayout;
     private EditText speedInput;
     private EditText cadenceInput;
+    private EditText paceMinutesInput;
+    private EditText paceSecondsInput;
     private EditText loopInput;
     private CheckBox speedFloatCheckBox;
     private Button toggleButton;
-    private Button realRunLinkButton;
     private ImageButton panelToggleButton;
     private Switch liveRouteEditSwitch;
     private Marker simulationMarker;
@@ -142,8 +148,6 @@ public class RouteRunActivity extends BaseActivity {
     private boolean bound;
     private boolean mockLocationPromptShown;
     private boolean restoringSimulationPrefs;
-    private boolean realRunLinkRunning;
-    private boolean pendingRealRunLinkStart;
     private boolean panelCollapsed;
     private boolean liveRouteEditEnabled;
     private boolean liveRouteEditVerticesVisible;
@@ -154,20 +158,13 @@ public class RouteRunActivity extends BaseActivity {
     private TextView privacyMaskText;
     private ExecutorService ioExecutor;
     private SimulationPrefsStore prefsStore;
-    private SensorManager sensorManager;
-    private Sensor stepCounterSensor;
-    private Sensor stepDetectorSensor;
-    private float initialStepCounterValue = -1f;
-    private float lastStepCounterValue = -1f;
-    private double pendingLinkedDistanceMeters;
     private PendingMotion pendingMotion;
     private long lastHandledCompletionToken = -1L;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Ringtone activeReminderRingtone;
     private AlertDialog simulationSettingsDialog;
     private TextView settingsReminderToneView;
-    private EditText settingsLinkRatioLeftInput;
-    private EditText settingsLinkRatioRightInput;
+    private String settingsLinkRatio;
     private EditText settingsStepsPerMeterInput;
     private EditText settingsLoopInput;
     private SeekBar settingsSatelliteSeekBar;
@@ -236,39 +233,14 @@ public class RouteRunActivity extends BaseActivity {
     private final List<Integer> editableRoutePointIndices = new ArrayList<>();
     private final Runnable showFloatingWindowRetryRunnable = this::maybeShowFloatingWindow;
 
-    private final ActivityResultLauncher<String> activityRecognitionPermissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
-                if (granted) {
-                    if (pendingRealRunLinkStart) {
-                        pendingRealRunLinkStart = false;
-                        beginRealRunLink();
-                    }
+    private final ActivityResultLauncher<String[]> locationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), granted -> {
+                if (hasLocationPermission()) {
+                    toggleSimulation();
                 } else {
-                    pendingRealRunLinkStart = false;
-                    stopLinkedSimulationState();
-                    GoUtils.DisplayToast(this, getString(R.string.route_link_permission_denied));
+                    GoUtils.DisplayToast(this, getString(R.string.route_location_permission_required));
                 }
             });
-
-    private final SensorEventListener stepSensorListener = new SensorEventListener() {
-        @Override
-        public void onSensorChanged(SensorEvent event) {
-            if (!realRunLinkRunning || event == null || event.sensor == null) {
-                return;
-            }
-            if (event.sensor.getType() == Sensor.TYPE_STEP_COUNTER) {
-                handleStepCounterEvent(event);
-            } else if (event.sensor.getType() == Sensor.TYPE_STEP_DETECTOR) {
-                int steps = Math.max(1, Math.round(event.values[0]));
-                consumeDetectedSteps(steps);
-            }
-        }
-
-        @Override
-        public void onAccuracyChanged(Sensor sensor, int accuracy) {
-            // No-op.
-        }
-    };
 
     private final ServiceConnection serviceConnection = new ServiceConnection() {
         @Override
@@ -294,32 +266,41 @@ public class RouteRunActivity extends BaseActivity {
         }
 
         viewModel = new ViewModelProvider(this).get(RouteRunViewModel.class);
-        mapView = findViewById(R.id.map_run);
-        baiduMap = mapView.getMap();
+        FrameLayout mapContainer = findViewById(R.id.map_run);
+        if (BuildConfig.MAPS_API_KEY.trim().isEmpty()) {
+            RelativeLayout.LayoutParams mapLayout = (RelativeLayout.LayoutParams) mapContainer.getLayoutParams();
+            mapLayout.addRule(RelativeLayout.ABOVE, R.id.layout_run_bottom_control);
+            mapContainer.setLayoutParams(mapLayout);
+            offlinePreview = new RouteSimulationPreview(this);
+            mapContainer.addView(offlinePreview, new FrameLayout.LayoutParams(-1, -1));
+        } else {
+            mapView = new MapView(this);
+            mapContainer.addView(mapView, new FrameLayout.LayoutParams(-1, -1));
+            baiduMap = mapView.getMap();
+        }
         currentRouteView = findViewById(R.id.tv_current_route);
         routeEditHintView = findViewById(R.id.tv_run_route_edit_hint);
         panelContentLayout = findViewById(R.id.layout_run_content);
         bottomControlLayout = findViewById(R.id.layout_run_bottom_control);
         simulationModeSpinner = findViewById(R.id.spinner_run_mode);
+        paceControlLayout = findViewById(R.id.layout_run_pace_control);
         speedControlLayout = findViewById(R.id.layout_run_speed_control);
         cadenceControlLayout = findViewById(R.id.layout_run_cadence_control);
         speedInput = findViewById(R.id.et_run_speed);
         cadenceInput = findViewById(R.id.et_run_cadence);
+        paceMinutesInput = findViewById(R.id.et_run_pace_minutes);
+        paceSecondsInput = findViewById(R.id.et_run_pace_seconds);
         loopInput = findViewById(R.id.et_loop_count);
         speedFloatCheckBox = findViewById(R.id.cb_speed_float);
         privacyMaskPanel = findViewById(R.id.route_privacy_mask_panel);
         privacyMaskText = findViewById(R.id.route_privacy_mask_text);
         Button loadButton = findViewById(R.id.btn_run_load);
         toggleButton = findViewById(R.id.btn_run_toggle);
-        realRunLinkButton = findViewById(R.id.btn_run_real_link);
         panelToggleButton = findViewById(R.id.btn_run_panel_toggle);
         liveRouteEditSwitch = findViewById(R.id.switch_run_live_edit);
         Button simulationSettingsButton = findViewById(R.id.btn_run_simulation_settings);
         ioExecutor = Executors.newSingleThreadExecutor();
         prefsStore = new SimulationPrefsStore(getApplicationContext());
-        sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
-        stepCounterSensor = sensorManager == null ? null : sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
-        stepDetectorSensor = sensorManager == null ? null : sensorManager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR);
         vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
         panelDragThresholdPx = ViewConfiguration.get(this).getScaledTouchSlop() * 2;
         routeEditTapSlopPx = ViewConfiguration.get(this).getScaledTouchSlop();
@@ -333,11 +314,12 @@ public class RouteRunActivity extends BaseActivity {
         updatePanelCollapsedState();
         bindCompletionOverlay();
 
-        loadButton.setOnClickListener(v -> showLoadOptions());
+        loadButton.setOnClickListener(v -> showRoutePicker());
         toggleButton.setOnClickListener(v -> toggleSimulation());
-        realRunLinkButton.setOnClickListener(v -> toggleRealRunLink());
         panelToggleButton.setOnClickListener(v -> togglePanelCollapsed());
         if (liveRouteEditSwitch != null) {
+            liveRouteEditSwitch.setVisibility(offlinePreview == null ? View.VISIBLE : View.GONE);
+            routeEditHintView.setVisibility(offlinePreview == null ? View.VISIBLE : View.GONE);
             liveRouteEditSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> handleLiveRouteEditToggle(isChecked));
         }
         findViewById(R.id.layout_run_panel_handle).setOnTouchListener(this::handlePanelDragGesture);
@@ -375,7 +357,8 @@ public class RouteRunActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         mainHandler.removeCallbacks(showFloatingWindowRetryRunnable);
-        mapView.onResume();
+        if (mapView != null) mapView.onResume();
+        if (offlinePreview != null) offlinePreview.onResume();
         hideFloatingWindow();
         if (prefsStore.isRouteCompletionPending()) {
             completionNoticePending = true;
@@ -387,7 +370,8 @@ public class RouteRunActivity extends BaseActivity {
     protected void onPause() {
         stopReminderFeedback();
         persistSimulationPrefs();
-        mapView.onPause();
+        if (mapView != null) mapView.onPause();
+        if (offlinePreview != null) offlinePreview.onPause();
         super.onPause();
         mainHandler.postDelayed(showFloatingWindowRetryRunnable, 250L);
     }
@@ -401,7 +385,6 @@ public class RouteRunActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
-        stopRealRunSensorListener();
         stopReminderFeedback();
         mainHandler.removeCallbacks(showFloatingWindowRetryRunnable);
         completionNoticePending = false;
@@ -416,7 +399,13 @@ public class RouteRunActivity extends BaseActivity {
             ioExecutor.shutdownNow();
         }
         recycleMapDescriptors();
-        mapView.onDestroy();
+        if (mapView != null) {
+            mapView.onDestroy();
+        } else if (offlinePreview != null) {
+            FrameLayout mapContainer = findViewById(R.id.map_run);
+            mapContainer.removeView(offlinePreview);
+            offlinePreview.destroy();
+        }
         super.onDestroy();
     }
 
@@ -430,7 +419,8 @@ public class RouteRunActivity extends BaseActivity {
         viewModel.getSelectedRoute().observe(this, routeDefinition -> {
             if (routeDefinition == null) {
                 currentRouteView.setText(getString(R.string.route_current_none));
-                baiduMap.clear();
+                if (baiduMap != null) baiduMap.clear();
+                if (offlinePreview != null) offlinePreview.showRoute(null);
                 simulationMarker = null;
                 clearLiveRouteEditState(false);
                 updatePrivacyMask(null);
@@ -449,7 +439,11 @@ public class RouteRunActivity extends BaseActivity {
         });
 
         viewModel.getSimulationFrame().observe(this, simulationFrame -> {
-            if (simulationFrame == null) {
+            if (simulationFrame == null || simulationFrame.getPoint() == null) {
+                return;
+            }
+            if (offlinePreview != null) {
+                offlinePreview.showPosition(simulationFrame.getPoint());
                 return;
             }
             LatLng latLng = new LatLng(
@@ -487,7 +481,6 @@ public class RouteRunActivity extends BaseActivity {
                 return;
             }
             lastHandledCompletionToken = token;
-            stopLinkedSimulationState();
             prefsStore.setRouteCompletionPending(true);
             completionNoticePending = true;
             if (!getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
@@ -505,39 +498,24 @@ public class RouteRunActivity extends BaseActivity {
         }
     }
 
-    private void showLoadOptions() {
-        String[] options = {
-                getString(R.string.route_pick_local_option),
-                getString(R.string.route_pick_shared_option)
-        };
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.route_pick_source_title)
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) {
-                        showRoutePicker();
-                    } else {
-                        loadSharedRoutes();
-                    }
-                })
-                .show();
-    }
-
     private void showRoutePicker() {
         List<RouteDefinition> routes = viewModel.getRoutes().getValue();
+        AlertDialog.Builder picker = new AlertDialog.Builder(this)
+                .setTitle(R.string.route_local_picker_title)
+                .setNegativeButton(android.R.string.cancel, null);
         if (routes == null || routes.isEmpty()) {
-            GoUtils.DisplayToast(this, "请先创建、导入或下载路线");
-            return;
+            picker.setMessage(R.string.route_local_picker_empty);
+        } else {
+            CharSequence[] routeNames = new CharSequence[routes.size()];
+            for (int i = 0; i < routes.size(); i++) {
+                routeNames[i] = buildRouteLabel(routes.get(i));
+            }
+            picker.setItems(routeNames, (dialog, which) -> viewModel.selectRoute(routes.get(which)));
         }
-
-        CharSequence[] routeNames = new CharSequence[routes.size()];
-        for (int i = 0; i < routes.size(); i++) {
-            routeNames[i] = buildRouteLabel(routes.get(i));
+        if (!BuildConfig.SHARE_API_BASE_URL.trim().isEmpty()) {
+            picker.setNeutralButton(R.string.route_pick_shared_option, (dialog, which) -> loadSharedRoutes());
         }
-
-        new AlertDialog.Builder(this)
-                .setTitle("选择路线")
-                .setItems(routeNames, (dialog, which) -> viewModel.selectRoute(routes.get(which)))
-                .show();
+        picker.show();
     }
 
     private void loadSharedRoutes() {
@@ -670,9 +648,6 @@ public class RouteRunActivity extends BaseActivity {
     private void toggleSimulation() {
         Boolean running = viewModel.isRunning().getValue();
         if (running != null && running) {
-            if (realRunLinkRunning) {
-                stopLinkedSimulationState();
-            }
             hideCompletionOverlay();
             hideFloatingWindow();
             viewModel.pauseSimulation();
@@ -691,7 +666,7 @@ public class RouteRunActivity extends BaseActivity {
         }
 
         try {
-            RouteSimulationConfig config = buildSimulationConfig(null);
+            RouteSimulationConfig config = buildSimulationConfig();
             boolean resumeCurrentRoute = viewModel.hasResumableSimulationForSelectedRoute();
             prefsStore.setRouteCompletionPending(false);
             completionNoticePending = false;
@@ -714,9 +689,6 @@ public class RouteRunActivity extends BaseActivity {
         if (!Boolean.TRUE.equals(viewModel.isRunning().getValue())) {
             updateFloatingWindowControlsState();
             return;
-        }
-        if (realRunLinkRunning) {
-            stopLinkedSimulationState();
         }
         hideCompletionOverlay();
         viewModel.pauseSimulation();
@@ -747,7 +719,19 @@ public class RouteRunActivity extends BaseActivity {
             GoUtils.showEnableMockLocationDialog(this);
             return false;
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && !hasLocationPermission()) {
+            locationPermissionLauncher.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION});
+            return false;
+        }
         return true;
+    }
+
+    private boolean hasLocationPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
     }
 
     private void promptMockLocationIfNeeded() {
@@ -887,7 +871,7 @@ public class RouteRunActivity extends BaseActivity {
     }
 
     private boolean canEditSelectedRouteLive(@Nullable RouteDefinition routeDefinition) {
-        return routeDefinition != null
+        return baiduMap != null && routeDefinition != null
                 && !routeDefinition.shouldMaskMapForSimulation();
     }
 
@@ -1217,6 +1201,10 @@ public class RouteRunActivity extends BaseActivity {
     }
 
     private void drawRoute(RouteDefinition routeDefinition, boolean focusRoute) {
+        if (offlinePreview != null) {
+            offlinePreview.showRoute(routeDefinition);
+            return;
+        }
         baiduMap.clear();
         simulationMarker = null;
         List<LatLng> latLngs = buildRouteLatLngs(routeDefinition);
@@ -1426,7 +1414,7 @@ public class RouteRunActivity extends BaseActivity {
         simulationModeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                updateSimulationModeViews(getSelectedSimulationMode());
+                updateSimulationModeViews();
                 if (!restoringSimulationPrefs) {
                     persistSimulationPrefs();
                     applySimulationConfigHotIfPossible();
@@ -1441,23 +1429,21 @@ public class RouteRunActivity extends BaseActivity {
         });
     }
 
+    private String getSelectedRouteInputMode() {
+        return ROUTE_INPUT_MODES.get(Math.max(0, simulationModeSpinner.getSelectedItemPosition()));
+    }
+
     private RouteSimulationConfig.Mode getSelectedSimulationMode() {
-        return simulationModeSpinner.getSelectedItemPosition() == 1
+        return SimulationPrefsStore.ROUTE_MODE_CADENCE.equals(getSelectedRouteInputMode())
                 ? RouteSimulationConfig.Mode.CADENCE
                 : RouteSimulationConfig.Mode.SPEED;
     }
 
-    private void updateSimulationModeViews(RouteSimulationConfig.Mode mode) {
-        boolean cadenceMode = mode == RouteSimulationConfig.Mode.CADENCE;
-        speedControlLayout.setVisibility(cadenceMode ? View.GONE : View.VISIBLE);
-        cadenceControlLayout.setVisibility(cadenceMode ? View.VISIBLE : View.GONE);
-        realRunLinkButton.setEnabled(!cadenceMode);
-        realRunLinkButton.setAlpha(cadenceMode ? 0.6f : 1.0f);
-        if (cadenceMode && realRunLinkRunning) {
-            stopLinkedSimulationState();
-            viewModel.pauseSimulation();
-            renderToggleButtonState();
-        }
+    private void updateSimulationModeViews() {
+        String mode = getSelectedRouteInputMode();
+        paceControlLayout.setVisibility(SimulationPrefsStore.ROUTE_MODE_PACE.equals(mode) ? View.VISIBLE : View.GONE);
+        speedControlLayout.setVisibility(SimulationPrefsStore.ROUTE_MODE_SPEED.equals(mode) ? View.VISIBLE : View.GONE);
+        cadenceControlLayout.setVisibility(SimulationPrefsStore.ROUTE_MODE_CADENCE.equals(mode) ? View.VISIBLE : View.GONE);
     }
 
     private void bindSimulationConfigInputs() {
@@ -1469,6 +1455,13 @@ public class RouteRunActivity extends BaseActivity {
         };
         speedInput.addTextChangedListener(watcher);
         cadenceInput.addTextChangedListener(watcher);
+        paceMinutesInput.addTextChangedListener(watcher);
+        paceSecondsInput.addTextChangedListener(watcher);
+        paceSecondsInput.setOnFocusChangeListener((view, hasFocus) -> {
+            if (!hasFocus && paceSecondsInput.length() == 1) {
+                paceSecondsInput.setText("0" + paceSecondsInput.getText());
+            }
+        });
         loopInput.addTextChangedListener(watcher);
         speedFloatCheckBox.setOnCheckedChangeListener((buttonView, isChecked) -> handleSimulationConfigInputChanged());
     }
@@ -1491,7 +1484,7 @@ public class RouteRunActivity extends BaseActivity {
             return;
         }
         try {
-            viewModel.updateSimulationConfig(buildSimulationConfig(null));
+            viewModel.updateSimulationConfig(buildSimulationConfig());
             renderToggleButtonState();
         } catch (IllegalArgumentException ignored) {
             // Ignore transient invalid values while the user is typing.
@@ -1515,16 +1508,15 @@ public class RouteRunActivity extends BaseActivity {
 
     private void restoreSimulationPrefs() {
         restoringSimulationPrefs = true;
-        String routeMode = prefsStore.getRouteMode();
-        simulationModeSpinner.setSelection(
-                SimulationPrefsStore.ROUTE_MODE_CADENCE.equals(routeMode) ? 1 : 0,
-                false
-        );
+        simulationModeSpinner.setSelection(ROUTE_INPUT_MODES.indexOf(prefsStore.getRouteMode()), false);
+        int paceSeconds = prefsStore.getRoutePaceSeconds();
+        paceMinutesInput.setText(Integer.toString(paceSeconds / 60));
+        paceSecondsInput.setText(String.format(Locale.ROOT, "%02d", paceSeconds % 60));
         speedInput.setText(prefsStore.getRouteSpeed());
         cadenceInput.setText(prefsStore.getRouteCadence());
         loopInput.setText(prefsStore.getRouteLoopCount());
         speedFloatCheckBox.setChecked(prefsStore.isRouteSpeedFloat());
-        updateSimulationModeViews(getSelectedSimulationMode());
+        updateSimulationModeViews();
         restoringSimulationPrefs = false;
     }
 
@@ -1532,18 +1524,29 @@ public class RouteRunActivity extends BaseActivity {
         if (prefsStore == null || simulationModeSpinner == null) {
             return;
         }
-        RouteDefinition selectedRoute = viewModel.getSelectedRoute().getValue();
-        prefsStore.saveRouteConfig(
-                getSelectedSimulationMode() == RouteSimulationConfig.Mode.CADENCE
-                        ? SimulationPrefsStore.ROUTE_MODE_CADENCE
-                        : SimulationPrefsStore.ROUTE_MODE_SPEED,
-                speedInput.getText() == null ? "" : speedInput.getText().toString(),
-                cadenceInput.getText() == null ? "" : cadenceInput.getText().toString(),
-                loopInput.getText() == null ? "" : loopInput.getText().toString(),
-                speedFloatCheckBox.isChecked(),
-                selectedRoute == null ? "" : selectedRoute.getId(),
-                prefsStore.getRouteLinkRatioNumerator()
-        );
+        persistSimulationPrefsWithRatio(prefsStore.getRouteLinkRatioNumerator());
+    }
+
+    private int readPaceSeconds() {
+        try {
+            int minutes = Integer.parseInt(paceMinutesInput.getText().toString());
+            int seconds = Integer.parseInt(paceSecondsInput.getText().toString());
+            return minutes >= 0 && minutes <= 999 && seconds >= 0 && seconds < 60
+                    ? minutes * 60 + seconds : 0;
+        } catch (NumberFormatException ignored) {
+            return 0;
+        }
+    }
+
+    private double readSimulationSpeed() {
+        if (!SimulationPrefsStore.ROUTE_MODE_PACE.equals(getSelectedRouteInputMode())) {
+            return parseSimulationValue(speedInput);
+        }
+        int seconds = readPaceSeconds();
+        if (seconds == 0) {
+            throw new IllegalArgumentException(getString(R.string.route_pace_invalid));
+        }
+        return 1000d / seconds;
     }
 
     private double parseSimulationValue(EditText input) {
@@ -1576,11 +1579,11 @@ public class RouteRunActivity extends BaseActivity {
         return value;
     }
 
-    private RouteSimulationConfig buildSimulationConfig(@Nullable RouteSimulationConfig.Mode modeOverride) {
+    private RouteSimulationConfig buildSimulationConfig() {
         try {
-            RouteSimulationConfig.Mode simulationMode = modeOverride == null ? getSelectedSimulationMode() : modeOverride;
+            RouteSimulationConfig.Mode simulationMode = getSelectedSimulationMode();
             double speed = simulationMode == RouteSimulationConfig.Mode.SPEED
-                    ? parseSimulationValue(speedInput)
+                    ? readSimulationSpeed()
                     : 0d;
             double cadence = simulationMode == RouteSimulationConfig.Mode.CADENCE
                     ? parseSimulationValue(cadenceInput)
@@ -1661,183 +1664,11 @@ public class RouteRunActivity extends BaseActivity {
     }
 
     private boolean isDetailedSimulationConfigError(@Nullable String message) {
-        return TextUtils.equals(message, getString(R.string.route_dynamic_intensity_range_invalid))
+        return TextUtils.equals(message, getString(R.string.route_pace_invalid))
+                || TextUtils.equals(message, getString(R.string.route_dynamic_intensity_range_invalid))
                 || TextUtils.equals(message, getString(R.string.route_path_variation_invalid))
                 || TextUtils.equals(message, getString(R.string.route_altitude_variation_range_invalid))
                 || TextUtils.equals(message, getString(R.string.route_altitude_variation_height_invalid));
-    }
-
-    private void toggleRealRunLink() {
-        if (realRunLinkRunning) {
-            stopLinkedSimulationState();
-            viewModel.pauseSimulation();
-            renderToggleButtonState();
-            GoUtils.DisplayToast(this, getString(R.string.route_link_stopped));
-            return;
-        }
-        Boolean running = viewModel.isRunning().getValue();
-        if (running != null && running) {
-            GoUtils.DisplayToast(this, "请先停止当前模拟");
-            return;
-        }
-        if (getSelectedSimulationMode() != RouteSimulationConfig.Mode.SPEED) {
-            GoUtils.DisplayToast(this, getString(R.string.route_link_mode_speed_only));
-            return;
-        }
-        RouteDefinition routeDefinition = viewModel.getSelectedRoute().getValue();
-        if (routeDefinition == null) {
-            GoUtils.DisplayToast(this, "请先选择路线");
-            return;
-        }
-        if (!ensureSimulationReady()) {
-            return;
-        }
-        try {
-            RouteSimulationConfig config = buildSimulationConfig(RouteSimulationConfig.Mode.SPEED);
-            double ratioNumerator = config.getLinkRatioNumerator();
-            boolean resumeCurrentRoute = viewModel.hasResumableSimulationForSelectedRoute();
-            RoutePoint seedPoint = resolveSimulationSeedPoint(routeDefinition, resumeCurrentRoute);
-            ensureServiceStarted(routeDefinition, seedPoint);
-            viewModel.startLinkedSimulation(config, new ServiceGateway());
-            showSimulationMarkerAt(seedPoint);
-            pendingLinkedDistanceMeters = 0d;
-            initialStepCounterValue = -1f;
-            lastStepCounterValue = -1f;
-            realRunLinkRunning = true;
-            realRunLinkButton.setText(R.string.route_link_stop_button);
-            requestActivityRecognitionAndStart(ratioNumerator);
-        } catch (IllegalArgumentException exception) {
-            GoUtils.DisplayToast(this, exception.getMessage());
-        } catch (Exception exception) {
-            stopLinkedSimulationState();
-            GoUtils.DisplayToast(this, buildDetailedToast(R.string.route_simulation_start_failed, exception));
-        }
-    }
-
-    private void requestActivityRecognitionAndStart(double ratioNumerator) {
-        pendingLinkedDistanceMeters = resolveLinkedActualDistanceMeters(ratioNumerator);
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            beginRealRunLink();
-            return;
-        }
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION)
-                == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            beginRealRunLink();
-            return;
-        }
-        pendingRealRunLinkStart = true;
-        activityRecognitionPermissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION);
-    }
-
-    private void beginRealRunLink() {
-        if (!registerRealRunSensorListener()) {
-            stopLinkedSimulationState();
-            viewModel.stopSimulation();
-            GoUtils.DisplayToast(this, getString(R.string.route_link_sensor_unavailable));
-            return;
-        }
-        GoUtils.DisplayToast(this, getString(R.string.route_link_started));
-    }
-
-    private boolean registerRealRunSensorListener() {
-        if (sensorManager == null) {
-            return false;
-        }
-        stopRealRunSensorListener();
-        if (stepDetectorSensor != null) {
-            return sensorManager.registerListener(stepSensorListener, stepDetectorSensor, SensorManager.SENSOR_DELAY_GAME);
-        }
-        if (stepCounterSensor != null) {
-            return sensorManager.registerListener(stepSensorListener, stepCounterSensor, SensorManager.SENSOR_DELAY_GAME);
-        }
-        return false;
-    }
-
-    private void stopRealRunSensorListener() {
-        if (sensorManager != null) {
-            sensorManager.unregisterListener(stepSensorListener);
-        }
-    }
-
-    private void stopLinkedSimulationState() {
-        pendingRealRunLinkStart = false;
-        realRunLinkRunning = false;
-        initialStepCounterValue = -1f;
-        lastStepCounterValue = -1f;
-        pendingLinkedDistanceMeters = 0d;
-        stopRealRunSensorListener();
-        realRunLinkButton.setText(R.string.route_link_start_button);
-    }
-
-    private void handleStepCounterEvent(SensorEvent event) {
-        if (event.values == null || event.values.length == 0) {
-            return;
-        }
-        float currentValue = event.values[0];
-        if (initialStepCounterValue < 0f) {
-            initialStepCounterValue = currentValue;
-            lastStepCounterValue = currentValue;
-            return;
-        }
-        if (lastStepCounterValue < 0f) {
-            lastStepCounterValue = currentValue;
-            return;
-        }
-        int steps = Math.max(0, Math.round(currentValue - lastStepCounterValue));
-        lastStepCounterValue = currentValue;
-        if (steps > 0) {
-            consumeDetectedSteps(steps);
-        }
-    }
-
-    private void consumeDetectedSteps(int steps) {
-        if (!realRunLinkRunning || steps <= 0) {
-            return;
-        }
-        double stepsPerMeter = parsePositiveDouble(
-                prefsStore.getRouteStepsPerMeter(),
-                getString(R.string.route_link_steps_per_meter_invalid)
-        );
-        pendingLinkedDistanceMeters += steps / stepsPerMeter;
-        XLog.d("RouteRunActivity: linked sensor steps=" + steps
-                + ", stepsPerMeter=" + stepsPerMeter
-                + ", accumulatedDistance=" + pendingLinkedDistanceMeters);
-        while (pendingLinkedDistanceMeters >= 0d && realRunLinkRunning) {
-            double thresholdMeters = resolveLinkedActualDistanceMeters(parsePositiveDouble(
-                    prefsStore.getRouteLinkRatioNumerator(),
-                    getString(R.string.route_link_invalid_ratio)
-            ));
-            if (pendingLinkedDistanceMeters < thresholdMeters) {
-                break;
-            }
-            pendingLinkedDistanceMeters -= thresholdMeters;
-            advanceLinkedSimulationOnUiThread(thresholdMeters);
-            break;
-        }
-    }
-
-    private void advanceLinkedSimulationOnUiThread(double thresholdMeters) {
-        runOnUiThread(() -> {
-            if (!realRunLinkRunning) {
-                return;
-            }
-            com.acooldog.toolbox.route.domain.model.SimulationFrame frame = viewModel.advanceSimulationOnceAndGetFrame();
-            if (frame != null) {
-                showSimulationMarkerAt(frame.getPoint());
-                XLog.d("RouteRunActivity: linked advance triggered, thresholdMeters=" + thresholdMeters
-                        + ", remainingDistance=" + pendingLinkedDistanceMeters
-                        + ", point=" + frame.getPoint().getBdLatitude() + "," + frame.getPoint().getBdLongitude());
-            }
-            if (frame == null || frame.isFinished()) {
-                stopLinkedSimulationState();
-            }
-        });
-    }
-
-    private double resolveLinkedActualDistanceMeters(double ratioNumerator) {
-        double speedValue = parseSimulationValue(speedInput);
-        double denominator = parseSimulationValue(speedInput);
-        return ratioNumerator * (speedValue / denominator);
     }
 
     private String resolveReminderToneTitle() {
@@ -1847,8 +1678,7 @@ public class RouteRunActivity extends BaseActivity {
 
     private void showSimulationSettingsDialog() {
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_route_simulation_settings, null);
-        settingsLinkRatioLeftInput = dialogView.findViewById(R.id.et_dialog_link_ratio_left);
-        settingsLinkRatioRightInput = dialogView.findViewById(R.id.et_dialog_link_ratio_right);
+        settingsLinkRatio = prefsStore.getRouteLinkRatioNumerator();
         settingsStepsPerMeterInput = dialogView.findViewById(R.id.et_dialog_steps_per_meter);
         settingsLoopInput = dialogView.findViewById(R.id.et_dialog_loop_count);
         settingsSatelliteSeekBar = dialogView.findViewById(R.id.seek_dialog_satellite);
@@ -1886,8 +1716,6 @@ public class RouteRunActivity extends BaseActivity {
         View altitudeVariationContent = dialogView.findViewById(R.id.layout_dialog_altitude_variation_content);
         View floatingWindowContent = dialogView.findViewById(R.id.layout_dialog_floating_window_content);
 
-        settingsLinkRatioLeftInput.setText(prefsStore.getRouteLinkRatioNumerator());
-        settingsLinkRatioRightInput.setText(speedInput.getText() == null ? "" : speedInput.getText().toString().trim());
         settingsStepsPerMeterInput.setText(prefsStore.getRouteStepsPerMeter());
         settingsLoopInput.setText(loopInput.getText() == null ? "" : loopInput.getText().toString().trim());
         settingsSatelliteSeekBar.setProgress(prefsStore.getNmeaSatelliteCount() - 1);
@@ -2066,8 +1894,7 @@ public class RouteRunActivity extends BaseActivity {
         simulationSettingsDialog.setOnDismissListener(dialog -> {
             stopReminderFeedback();
             simulationSettingsDialog = null;
-            settingsLinkRatioLeftInput = null;
-            settingsLinkRatioRightInput = null;
+            settingsLinkRatio = null;
             settingsStepsPerMeterInput = null;
             settingsLoopInput = null;
             settingsSatelliteSeekBar = null;
@@ -2103,9 +1930,7 @@ public class RouteRunActivity extends BaseActivity {
 
     private void saveSimulationSettings() {
         try {
-            String ratioNumerator = requireNonEmpty(settingsLinkRatioLeftInput, getString(R.string.route_link_invalid_ratio));
             String stepsPerMeter = requireNonEmpty(settingsStepsPerMeterInput, getString(R.string.route_link_steps_per_meter_invalid));
-            parsePositiveDouble(ratioNumerator, getString(R.string.route_link_invalid_ratio));
             parsePositiveDouble(stepsPerMeter, getString(R.string.route_link_steps_per_meter_invalid));
             int loopCount = parseLoopCount(settingsLoopInput);
             boolean dynamicIntensityEnabled = settingsDynamicIntensitySwitch != null
@@ -2190,7 +2015,7 @@ public class RouteRunActivity extends BaseActivity {
                     updateIntervalMillis,
                     networkSimulationEnabled
             );
-            persistSimulationPrefsWithRatio(ratioNumerator);
+            persistSimulationPrefsWithRatio(settingsLinkRatio);
             applySimulationConfigHotIfPossible();
             if (serviceBinder != null) {
                 serviceBinder.reloadSimulationSettings();
@@ -2258,7 +2083,7 @@ public class RouteRunActivity extends BaseActivity {
     private RouteSimulationConfig buildSimulationConfigForDialogInputs() {
         RouteSimulationConfig.Mode simulationMode = getSelectedSimulationMode();
         double speed = simulationMode == RouteSimulationConfig.Mode.SPEED
-                ? parseSimulationValue(speedInput)
+                ? readSimulationSpeed()
                 : 0d;
         double cadence = simulationMode == RouteSimulationConfig.Mode.CADENCE
                 ? parseSimulationValue(cadenceInput)
@@ -2299,7 +2124,6 @@ public class RouteRunActivity extends BaseActivity {
         float altitudeVariationProbability = settingsAltitudeProbabilitySeekBar == null
                 ? prefsStore.getRouteAltitudeVariationProbability()
                 : settingsAltitudeProbabilitySeekBar.getProgress() / 100f;
-        String ratioNumerator = requireNonEmpty(settingsLinkRatioLeftInput, getString(R.string.route_link_invalid_ratio));
         String stepsPerMeter = requireNonEmpty(settingsStepsPerMeterInput, getString(R.string.route_link_steps_per_meter_invalid));
         return new RouteSimulationConfig(
                 simulationMode,
@@ -2316,7 +2140,7 @@ public class RouteRunActivity extends BaseActivity {
                 parseNonNegativeDouble(altitudeVariationRange, getString(R.string.route_altitude_variation_range_invalid)),
                 parseNonNegativeDouble(altitudeHeight, getString(R.string.route_altitude_variation_height_invalid)),
                 altitudeVariationProbability,
-                parsePositiveDouble(ratioNumerator, getString(R.string.route_link_invalid_ratio)),
+                parsePositiveDouble(settingsLinkRatio, getString(R.string.route_link_invalid_ratio)),
                 parsePositiveDouble(stepsPerMeter, getString(R.string.route_link_steps_per_meter_invalid)),
                 1000L
         );
@@ -2386,7 +2210,9 @@ public class RouteRunActivity extends BaseActivity {
         if (entry == null) {
             return;
         }
-        simulationModeSpinner.setSelection("cadence".equalsIgnoreCase(entry.getMode()) ? 1 : 0, false);
+        String mode = "cadence".equalsIgnoreCase(entry.getMode())
+                ? SimulationPrefsStore.ROUTE_MODE_CADENCE : SimulationPrefsStore.ROUTE_MODE_SPEED;
+        simulationModeSpinner.setSelection(ROUTE_INPUT_MODES.indexOf(mode), false);
         speedInput.setText(trimDouble(entry.getSpeed()));
         cadenceInput.setText(trimDouble(entry.getCadence()));
         loopInput.setText(String.valueOf(entry.getLoopCount()));
@@ -2402,12 +2228,7 @@ public class RouteRunActivity extends BaseActivity {
         );
         prefsStore.saveRouteStepsPerMeter(trimDouble(entry.getStepsPerMeter()));
         persistSimulationPrefsWithRatio(trimDouble(entry.getLinkRatioNumerator()));
-        if (settingsLinkRatioLeftInput != null) {
-            settingsLinkRatioLeftInput.setText(trimDouble(entry.getLinkRatioNumerator()));
-        }
-        if (settingsLinkRatioRightInput != null) {
-            settingsLinkRatioRightInput.setText(trimDouble(entry.getSpeed()));
-        }
+        settingsLinkRatio = trimDouble(entry.getLinkRatioNumerator());
         if (settingsStepsPerMeterInput != null) {
             settingsStepsPerMeterInput.setText(trimDouble(entry.getStepsPerMeter()));
         }
@@ -2446,7 +2267,7 @@ public class RouteRunActivity extends BaseActivity {
             settingsAltitudeProbabilitySeekBar.setProgress(Math.round((float) entry.getAltitudeVariationProbability() * 100f));
             updateAltitudeProbabilityValue(settingsAltitudeProbabilitySeekBar.getProgress());
         }
-        updateSimulationModeViews(getSelectedSimulationMode());
+        updateSimulationModeViews();
         applySimulationConfigHotIfPossible();
         GoUtils.DisplayToast(this, getString(R.string.route_settings_apply_success));
     }
@@ -2461,9 +2282,8 @@ public class RouteRunActivity extends BaseActivity {
     private void persistSimulationPrefsWithRatio(String ratioNumerator) {
         RouteDefinition selectedRoute = viewModel.getSelectedRoute().getValue();
         prefsStore.saveRouteConfig(
-                getSelectedSimulationMode() == RouteSimulationConfig.Mode.CADENCE
-                        ? SimulationPrefsStore.ROUTE_MODE_CADENCE
-                        : SimulationPrefsStore.ROUTE_MODE_SPEED,
+                getSelectedRouteInputMode(),
+                readPaceSeconds(),
                 speedInput.getText() == null ? "" : speedInput.getText().toString(),
                 cadenceInput.getText() == null ? "" : cadenceInput.getText().toString(),
                 loopInput.getText() == null ? "" : loopInput.getText().toString(),
@@ -2680,11 +2500,6 @@ public class RouteRunActivity extends BaseActivity {
         }
 
         List<SettingsSection> sections = new ArrayList<>();
-        sections.add(new SettingsSection(
-                dialogView.findViewById(R.id.section_settings_link),
-                getString(R.string.route_settings_letter_link),
-                "联动 比例 link ratio"
-        ));
         sections.add(new SettingsSection(
                 dialogView.findViewById(R.id.section_settings_steps),
                 getString(R.string.route_settings_letter_steps),
@@ -2972,21 +2787,6 @@ public class RouteRunActivity extends BaseActivity {
         dialog.show();
     }
 
-    private void showSimulationMarkerAt(RoutePoint point) {
-        if (point == null || baiduMap == null) {
-            return;
-        }
-        LatLng latLng = new LatLng(point.getBdLatitude(), point.getBdLongitude());
-        if (simulationMarker == null) {
-            simulationMarker = (Marker) baiduMap.addOverlay(new MarkerOptions()
-                    .position(latLng)
-                    .icon(getSimulationProgressDescriptor()));
-        } else {
-            simulationMarker.setPosition(latLng);
-        }
-        baiduMap.animateMapStatus(MapStatusUpdateFactory.newLatLng(latLng));
-    }
-
     private void flushPendingMotion() {
         if (serviceBinder == null || pendingMotion == null) {
             return;
@@ -3137,7 +2937,7 @@ public class RouteRunActivity extends BaseActivity {
         return prefsStore.isRouteFloatingWindowEnabled()
                 && !isFinishing()
                 && !isDestroyed()
-                && (Boolean.TRUE.equals(viewModel.isRunning().getValue()) || viewModel.hasActiveSimulation() || realRunLinkRunning);
+                && (Boolean.TRUE.equals(viewModel.isRunning().getValue()) || viewModel.hasActiveSimulation());
     }
 
     private void hideFloatingWindow() {

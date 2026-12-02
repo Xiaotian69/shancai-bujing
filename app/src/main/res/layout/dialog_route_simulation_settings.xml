@@ -43,59 +43,6 @@
             android:paddingBottom="16dp">
 
             <LinearLayout
-                android:id="@+id/section_settings_link"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/route_link_ratio_label" />
-
-                    <EditText
-                        android:id="@+id/et_dialog_link_ratio_left"
-                        android:layout_width="56dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:hint="@string/route_link_ratio_hint"
-                        android:inputType="numberDecimal"
-                        android:text="1" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingHorizontal="4dp"
-                        android:text="@string/route_link_ratio_separator" />
-
-                    <EditText
-                        android:id="@+id/et_dialog_link_ratio_right"
-                        android:layout_width="64dp"
-                        android:layout_height="wrap_content"
-                        android:contentDescription="@string/route_link_ratio_denominator_content_desc"
-                        android:enabled="false"
-                        android:focusable="false"
-                        android:gravity="center"
-                        android:inputType="numberDecimal"
-                        android:text="15" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/route_link_ratio_help"
-                    android:textColor="#666666"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <LinearLayout
                 android:id="@+id/section_settings_steps"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

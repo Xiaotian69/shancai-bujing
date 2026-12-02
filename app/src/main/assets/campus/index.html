@@ -29,6 +29,10 @@ button:disabled{opacity:.55;cursor:default}button:hover:not(:disabled){filter:br
 .route-output{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.route-output p{margin:7px 0;font-size:12px;color:#425e55}.route-output .headline{margin:0;color:#15342b;font-weight:700;font-size:14px}.distance{display:block;font-size:30px;line-height:1.25;letter-spacing:-.05em;color:var(--green);font-variant-numeric:tabular-nums;font-weight:720}.steps{margin:6px 0 8px;padding-left:19px;font-size:13px}.steps li+li{margin-top:3px}
 #notice{color:#834111}#repeat-note{color:#344f46}
 .map-shell{overflow:hidden}.map-top,.map-footer{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:8px}.map-top h2{margin:0;font-size:15px}.map-actions{display:flex;gap:6px}.map-actions button{padding:5px 9px;font-size:12px}
+.place-finder{padding:0 14px 10px;margin:0}.place-finder[hidden]{display:none}.place-finder select{margin-top:4px}
+.manual-marker,.manual-place-label{pointer-events:none}.manual-marker .marker-ring{stroke-width:1.3;vector-effect:non-scaling-stroke}
+.manual-marker .marker-dot,.manual-marker.area .marker-dot{stroke-width:1.3;vector-effect:non-scaling-stroke}
+.manual-place-label{stroke-width:var(--place-halo)}.manual-place-label.focused{fill:#632e43}
 #campus-map{display:block;width:100%;height:clamp(500px,66vh,720px);background:#eef1e9;border-block:1px solid #dce3d9}
 .map-footer{flex-wrap:wrap;font-size:12px;color:var(--muted)}.legend{display:flex;flex-wrap:wrap;gap:6px 13px}.key{display:inline-flex;align-items:center;gap:6px}.key::before{display:inline-block;content:"";width:16px;border-top:3px solid var(--key-color);border-radius:2px}.key.dashed::before{border-top-style:dashed}.route-arrow{color:#154d46;font-weight:700}
 #street-label{font-size:12px}
@@ -56,6 +60,14 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
 #manual-count{margin:0 0 7px;font-size:14px;color:#6a505a}
 #campus-map{background:#f1eee6}
 @media(max-width:665px){#campus-map,#campus-map[data-campus=wucheng]{height:300px}#manual-panel{padding:11px}}
+@media(max-width:665px){#campus-map[data-mode=manual]{height:340px}}
+html.route-preview,html.route-preview body,html.route-preview main,html.route-preview .workspace,
+html.route-preview .map-shell,html.route-preview #campus-map{height:100%;min-height:0}
+.route-preview main{padding:0}.route-preview .workspace{display:block}.route-preview .map-shell{border:0;border-radius:0}
+.route-preview header,.route-preview .panel,.route-preview .details,.route-preview .map-top,.route-preview .map-footer{display:none}
+.route-preview #campus-map{border:0}
+.preview-path{fill:none;stroke:#1774bb;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.preview-position{fill:#2767af;stroke:white;stroke-width:2.5;vector-effect:non-scaling-stroke}
 </style>
 </head>
 <body>
@@ -101,9 +113,10 @@ h1{font-size:29px;line-height:1.15;color:#4f2435;letter-spacing:-.04em}header p{
 <button id="fit-map" type="button">聚焦路线</button>
 </div>
 </div>
+<label class="field place-finder" for="manual-place" hidden>找楼栋或路标<select id="manual-place"></select></label>
 <svg id="campus-map" role="group" aria-label="校园道路与可选择的路标"></svg>
 <div class="map-footer">
-<div class="legend">
+<div class="legend" id="map-legend">
 <span class="key" style="--key-color:#135f55">接入路线</span>
 <span class="key" style="--key-color:#008564">操场一圈</span>
 <span class="key dashed" style="--key-color:#a04e15">待核路段</span>
@@ -5429,13 +5442,19 @@ const colors = { teaching: '#155e75', sport: '#205f3a', dorm: '#7b4b89', landmar
 const labels = { teaching: '教学楼', sport: '运动场地', dorm: '学生公寓', landmark: '校园地标' };
 const aSelect = byId('point-a');
 const bSelect = byId('point-b');
+const manualPlace = byId('manual-place');
 const map = byId('campus-map');
 let campus;
 let route;
 let nextPoint = 'a';
 let focusRoute = false;
 const manualMode = window.location.hash === '#manual';
+const previewMode = window.location.hash === '#preview';
 let manualPoints = [];
+const manualOverviewPlaces = {
+    yingze: ['yz-qz','yz-flag','yz-track','yz-d5','yz-lib','yz-d1','yz-gate'],
+    wucheng: ['wc-flag','wc-d5','wc-ntrack','wc-xd','wc-bx','wc-lib','wc-lx','wc-d9']
+};
 
 function projection(area) {
     const [left, top] = area.extent[0];
@@ -5444,10 +5463,72 @@ function projection(area) {
     const lonScale = latScale * Math.cos((top + bottom) / 2 * Math.PI / 180);
     return ([lon, lat]) => [(lon - left) * lonScale, (top - lat) * latScale];
 }
+function setupSimulationPreview() {
+    document.documentElement.classList.add('route-preview');
+    map.setAttribute('aria-label', '模拟路线与当前位置');
+    let points = [];
+    let position = null;
+    let project;
+    let marker;
+    const moveMarker = () => {
+        const point = position || points[0];
+        if (!point || !marker) return;
+        const [x, y] = project(point);
+        marker.setAttribute('cx', x);
+        marker.setAttribute('cy', y);
+    };
+    const redraw = () => {
+        map.replaceChildren();
+        marker = null;
+        if (!points.length) return;
+        campus = data.campuses.find(({extent: [[left, top], [right, bottom]]}) => points.every(([x,y]) =>
+            x >= left && x <= right && y >= bottom && y <= top));
+        const [longitude, latitude] = points[0];
+        project = projection(campus || {extent:[[longitude, latitude], [longitude, latitude]]});
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const point of points) {
+            const [x, y] = project(point);
+            minX = Math.min(minX, x); minY = Math.min(minY, y);
+            maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+        }
+        const width = Math.max(85, maxX-minX) * 1.32;
+        const height = Math.max(85, maxY-minY) * 1.32;
+        const bounds = [(minX+maxX-width)/2, (minY+maxY-height)/2, width, height];
+        map.setAttribute('viewBox', bounds.join(' '));
+        const rect = map.getBoundingClientRect();
+        const scale = Math.max(.001, Math.min(rect.width/width, rect.height/height));
+        map.style.setProperty('--label-size', (12/scale)+'px');
+        map.style.setProperty('--place-halo', (2.4/scale)+'px');
+        if (campus) {
+            for (const area of campus.backdrop) {
+                map.append(svgElement('path', {d:shapePath(area.geometry, project, true), class:area.kind+'-fill'}));
+            }
+            for (const edge of campus.edges) {
+                const road = [campus.nodes[edge.a], campus.nodes[edge.b]];
+                map.append(svgElement('path', {d:shapePath(road, project), class:'road '+edge.evidence}));
+            }
+            map.append(svgElement('path', {d:shapePath(campus.trackLoop.ring, project), class:'road lap-guide'}));
+            drawManualLandmarks(project, null, bounds, scale);
+        }
+        map.append(svgElement('path', {d:shapePath(points, project), class:'preview-path'}));
+        marker = svgElement('circle', {r:7/scale, class:'preview-position'});
+        map.append(marker);
+        moveMarker();
+    };
+    window.campusSimulationPreview = {
+        route(next) { points = next; position = null; redraw(); },
+        position(next) { position = next; moveMarker(); }
+    };
+    window.addEventListener('resize', redraw);
+}
 function shapePath(points, project, closed = false) {
     return points.map((point, i) => (i ? 'L' : 'M') + project(point).map(v => v.toFixed(2)).join(' ')).join(' ') + (closed ? ' Z' : '');
 }
-function viewBox(project) {
+function viewBox(project, focusedPlace) {
+    if (focusedPlace) {
+        const [x, y] = project(focusedPlace.position);
+        return [x - 87, y - 101, 174, 202].join(' ');
+    }
     let points = campus.extent.map(project);
     if (focusRoute && route?.coordinates.length) {
         points = route.coordinates.map(project);
@@ -5509,18 +5590,77 @@ function addLabel(text, coords, project, className, offset = 9) {
     label.textContent = text;
     map.append(label);
 }
+function drawManualLandmarks(project, focused, bounds, scale) {
+    const [left, top, width, height] = bounds;
+    const right = left + width;
+    const bottom = top + height;
+    const places = new Map();
+    for (const place of campus.landmarks) {
+        if (!place.accessNode) continue;
+        const [x, y] = project(place.position);
+        if (x >= left && x <= right && y >= top && y <= bottom) places.set(place.id, {place, x, y});
+    }
+    const used = [];
+    const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width &&
+        a.y < b.y + b.height && b.y < a.y + a.height;
+    for (const {place, x, y} of places.values()) {
+        const selected = place === focused;
+        const group = svgElement('g', {
+            transform: `translate(${x} ${y})`, class: 'manual-marker marker ' + place.evidence,
+            style: '--marker:' + (selected ? '#782f43' : colors[place.kind]),
+            role: 'img', 'aria-label': place.name + (place.evidence === 'area' ? '，区域参考' : '')
+        });
+        group.append(svgElement('circle',{r:(selected ? 8 : 4.5)/scale,class:'marker-ring'}),
+            svgElement('circle',{r:(selected ? 5.5 : 2.7)/scale,class:'marker-dot'}));
+        map.append(group);
+        const padding = (selected ? 9 : 5)/scale;
+        used.push({x:x-padding,y:y-padding,width:2*padding,height:2*padding});
+    }
+    const labelsToDraw = focused
+        ? [focused.id, ...[...places.keys()].filter(id => id !== focused.id)]
+        : manualOverviewPlaces[campus.id];
+    for (const id of labelsToDraw) {
+        const entry = places.get(id);
+        if (!entry) continue;
+        const {place, x, y} = entry;
+        const label = svgElement('text',{class:'point-text manual-place-label' + (place === focused ? ' focused' : '')});
+        label.textContent = id.endsWith('-flag') ? '旗杆附近' : id.endsWith('track') ? '操场' :
+            place.name.replace(/（.*）$/, '').replace(/号学生公寓$/, '号楼');
+        map.append(label);
+        const textWidth = label.getComputedTextLength();
+        const gap = (place === focused ? 11 : 7) / scale;
+        const positions = [
+            [x+gap, y-6/scale], [x-textWidth-gap, y-6/scale],
+            [x+gap, y+13/scale], [x-textWidth-gap, y+13/scale],
+            [x-textWidth/2, y-gap-2/scale], [x-textWidth/2, y+gap+11/scale]
+        ];
+        const textBox = positions.map(([tx, ty]) => ({x:tx, y:ty-11/scale, width:textWidth+2/scale, height:13/scale}))
+            .find(box => box.x >= left && box.x+box.width <= right && box.y >= top &&
+                box.y+box.height <= bottom && !used.some(other => overlaps(box, other)));
+        if (!textBox) {
+            label.remove();
+            continue;
+        }
+        label.setAttribute('x',textBox.x);
+        label.setAttribute('y',textBox.y+11/scale);
+        used.push(textBox);
+    }
+}
 function renderMap() {
     const project = projection(campus);
+    const focusedPlace = manualMode ? campus.landmarks.find(place => place.id === manualPlace.value) : undefined;
     map.replaceChildren();
-        const bounds = viewBox(project);
+    const bounds = viewBox(project, focusedPlace);
     map.dataset.campus = campus.id;
     map.setAttribute('viewBox', bounds);
-    const [, , width, height] = bounds.split(' ').map(Number);
+    const dimensions = bounds.split(' ').map(Number);
+    const [, , width, height] = dimensions;
     const box = map.getBoundingClientRect();
     const scale = Math.max(.2, Math.min(box.width / width, box.height / height));
     map.style.setProperty('--street-size',(10 / scale) + 'px');
     map.style.setProperty('--label-size',(12 / scale) + 'px');
     map.style.setProperty('--selected-size',(14 / scale) + 'px');
+    map.style.setProperty('--place-halo',(2.4 / scale) + 'px');
     for (const area of campus.backdrop) {
         map.append(svgElement('path',{d:shapePath(area.geometry,project,true),class:area.kind+'-fill'}));
         if (area.kind === 'street' && area.name) {
@@ -5552,6 +5692,7 @@ function renderMap() {
         }
     }
     if (manualMode) {
+        drawManualLandmarks(project, focusedPlace, dimensions, scale);
         if (manualPoints.length > 1) {
             const d = shapePath(manualPoints,project);
             map.append(svgElement('path',{d,class:'route-outline'}),svgElement('path',{d,class:'route ring'}));
@@ -5612,8 +5753,8 @@ function update() {
     byId('swap').disabled = !first || !second;
     renderMap();
 }
-function populateOptions(select, value) {
-    const placeholder = element('option', '请选择本校区路标');
+function populateOptions(select, placeholderText = '请选择本校区路标') {
+    const placeholder = element('option', placeholderText);
     placeholder.value = '';
     select.replaceChildren(placeholder);
     for (const [kind,label] of Object.entries(labels)) {
@@ -5626,20 +5767,21 @@ function populateOptions(select, value) {
         }
         if (group.children.length) select.append(group);
     }
-    select.value = value;
 }
 function loadCampus(id) {
     campus = data.campuses.find(item => item.id === id);
     manualPoints = [];
     route = null;
-    const first = '';
-    const second = '';
     focusRoute = false;
     nextPoint = 'a';
     byId('map-campus').textContent = campus.name;
     if (!manualMode) document.body.dataset.activeCampus = id;
-    populateOptions(aSelect,first);
-    populateOptions(bSelect,second);
+    if (manualMode) {
+        populateOptions(manualPlace, '选择本校区地点，放大查看');
+    } else {
+        populateOptions(aSelect);
+        populateOptions(bSelect);
+    }
     for (const button of byId('campus-options').children) {
         button.setAttribute('aria-pressed',button.dataset.campus === id ? 'true' : 'false');
     }
@@ -5707,13 +5849,21 @@ window.campusRouteSelection = () => {
     return { campus:campus.id, first:route.a.id, second:route.b.id, firstName:route.a.name, secondName:route.b.name,
         mode:route.withTrack ? 'track' : 'pair', coordinates:route.coordinates, closed:true };
 };
+if (previewMode) setupSimulationPreview();
 byId('point-panel').hidden = manualMode;
 byId('manual-panel').hidden = !manualMode;
 if (manualMode) {
     byId('page-title').textContent = '手动绘制';
     byId('page-hint').textContent = '选校区，在离线示意图上逐点画线。';
     byId('map-hint').textContent = '沿可通行道路落点';
+    const manualLegend = element('span', '手绘路线', 'key');
+    manualLegend.style.setProperty('--key-color', '#008564');
+    byId('map-legend').replaceChildren(manualLegend);
     byId('fit-map').hidden = true;
+    manualPlace.parentElement.hidden = false;
+    manualPlace.addEventListener('change', renderMap);
+    map.dataset.mode = 'manual';
+    map.setAttribute('aria-label', '校园道路、地点标注与手动路线');
     map.addEventListener('click',addManualPoint);
     byId('manual-undo').addEventListener('click',() => { manualPoints.pop(); updateManual(); });
     byId('manual-clear').addEventListener('click',() => { manualPoints = []; updateManual(); });
@@ -5738,10 +5888,12 @@ byId('swap').addEventListener('click',()=>{
     bSelect.value = value;
     update();
 });
-byId('all-map').addEventListener('click',()=>{ focusRoute=false;renderMap(); });
+byId('all-map').addEventListener('click',()=>{ focusRoute=false; manualPlace.value=''; renderMap(); });
 byId('fit-map').addEventListener('click',()=>{ focusRoute=true;renderMap(); });
-window.addEventListener('resize',renderMap);
-loadCampus(data.campuses[0].id);
+if (!previewMode) {
+    window.addEventListener('resize',renderMap);
+    loadCampus(data.campuses[0].id);
+}
 </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.baidu.mapapi.map.MapView
+    <FrameLayout
         android:id="@+id/map_run"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -176,12 +176,60 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/layout_run_speed_control"
+                android:id="@+id/layout_run_pace_control"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="5dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/route_pace_label" />
+
+                <EditText
+                    android:id="@+id/et_run_pace_minutes"
+                    android:layout_width="46dp"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/route_pace_minutes"
+                    android:gravity="center"
+                    android:imeOptions="actionNext"
+                    android:inputType="number"
+                    android:maxLength="3"
+                    android:nextFocusForward="@id/et_run_pace_seconds"
+                    android:selectAllOnFocus="true" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=":" />
+
+                <EditText
+                    android:id="@+id/et_run_pace_seconds"
+                    android:layout_width="46dp"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/route_pace_seconds"
+                    android:gravity="center"
+                    android:imeOptions="actionDone"
+                    android:inputType="number"
+                    android:maxLength="2"
+                    android:selectAllOnFocus="true" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/route_pace_unit" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layout_run_speed_control"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="5dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -284,32 +332,14 @@
 
             </LinearLayout>
 
-            <LinearLayout
+            <Button
+                android:id="@+id/btn_run_toggle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btn_run_toggle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="@color/colorPrimary"
-                    android:text="@string/route_start_button"
-                    android:textColor="#ffffff" />
-
-                <Button
-                    android:id="@+id/btn_run_real_link"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="@color/colorAccent"
-                    android:text="@string/route_link_start_button"
-                    android:textColor="#ffffff" />
-            </LinearLayout>
+                android:backgroundTint="@color/colorPrimary"
+                android:text="@string/route_start_button"
+                android:textColor="#ffffff" />
         </LinearLayout>
     </LinearLayout>
 </RelativeLayout>

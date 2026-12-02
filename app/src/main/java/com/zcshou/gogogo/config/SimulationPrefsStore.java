@@ -10,8 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class SimulationPrefsStore {
+    public static final String ROUTE_MODE_PACE = "pace";
     public static final String ROUTE_MODE_SPEED = "speed";
     public static final String ROUTE_MODE_CADENCE = "cadence";
+    private static final int DEFAULT_ROUTE_PACE_SECONDS = 390;
     public static final int DEFAULT_NMEA_SATELLITE_COUNT = 8;
     public static final int MIN_NMEA_SATELLITE_COUNT = 1;
     public static final int MAX_NMEA_SATELLITE_COUNT = 12;
@@ -28,6 +30,8 @@ public final class SimulationPrefsStore {
 
     private static final String PREFS_NAME = "simulation_prefs_store";
     private static final String KEY_ROUTE_MODE = "route_mode";
+    private static final String KEY_ROUTE_INPUT_MODE = "route_input_mode";
+    private static final String KEY_ROUTE_PACE_SECONDS = "route_pace_seconds";
     private static final String KEY_ROUTE_SPEED = "route_speed";
     private static final String KEY_ROUTE_CADENCE = "route_cadence";
     private static final String KEY_ROUTE_LOOP_COUNT = "route_loop_count";
@@ -71,8 +75,13 @@ public final class SimulationPrefsStore {
     }
 
     public String getRouteMode() {
-        String value = preferences.getString(KEY_ROUTE_MODE, ROUTE_MODE_SPEED);
-        return ROUTE_MODE_CADENCE.equals(value) ? ROUTE_MODE_CADENCE : ROUTE_MODE_SPEED;
+        String legacyMode = preferences.getString(KEY_ROUTE_MODE, ROUTE_MODE_SPEED);
+        String defaultMode = ROUTE_MODE_CADENCE.equals(legacyMode) ? ROUTE_MODE_CADENCE : ROUTE_MODE_PACE;
+        return normalizeRouteMode(preferences.getString(KEY_ROUTE_INPUT_MODE, defaultMode));
+    }
+
+    public int getRoutePaceSeconds() {
+        return preferences.getInt(KEY_ROUTE_PACE_SECONDS, DEFAULT_ROUTE_PACE_SECONDS);
     }
 
     public String getRouteLoopCount() {
@@ -201,6 +210,7 @@ public final class SimulationPrefsStore {
 
     public void saveRouteConfig(
             String routeMode,
+            int paceSeconds,
             String speed,
             String cadence,
             String loopCount,
@@ -208,15 +218,20 @@ public final class SimulationPrefsStore {
             String routeId,
             String linkRatioNumerator
     ) {
-        preferences.edit()
-                .putString(KEY_ROUTE_MODE, normalizeRouteMode(routeMode))
+        String inputMode = normalizeRouteMode(routeMode);
+        SharedPreferences.Editor editor = preferences.edit()
+                .putString(KEY_ROUTE_INPUT_MODE, inputMode)
+                .putString(KEY_ROUTE_MODE, ROUTE_MODE_PACE.equals(inputMode) ? ROUTE_MODE_SPEED : inputMode)
                 .putString(KEY_ROUTE_SPEED, normalize(speed, "15"))
                 .putString(KEY_ROUTE_CADENCE, normalize(cadence, ""))
                 .putString(KEY_ROUTE_LOOP_COUNT, normalize(loopCount, "100"))
                 .putBoolean(KEY_ROUTE_SPEED_FLOAT, speedFloat)
                 .putString(KEY_ROUTE_LAST_ID, normalize(routeId, ""))
-                .putString(KEY_ROUTE_LINK_RATIO_NUMERATOR, normalize(linkRatioNumerator, "1"))
-                .apply();
+                .putString(KEY_ROUTE_LINK_RATIO_NUMERATOR, normalize(linkRatioNumerator, "1"));
+        if (paceSeconds > 0) {
+            editor.putInt(KEY_ROUTE_PACE_SECONDS, paceSeconds);
+        }
+        editor.apply();
     }
 
     public void saveRouteReminderTone(String uri, String title) {
@@ -341,6 +356,9 @@ public final class SimulationPrefsStore {
     }
 
     private String normalizeRouteMode(String routeMode) {
-        return ROUTE_MODE_CADENCE.equals(routeMode) ? ROUTE_MODE_CADENCE : ROUTE_MODE_SPEED;
+        if (ROUTE_MODE_CADENCE.equals(routeMode) || ROUTE_MODE_SPEED.equals(routeMode)) {
+            return routeMode;
+        }
+        return ROUTE_MODE_PACE;
     }
 }
