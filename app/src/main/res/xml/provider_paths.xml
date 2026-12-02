@@ -18,6 +18,7 @@
     <external-cache-path name="external_cache" path="." />
 
     <!--
+    <root-path/> 代表设备的根目录new File("/");
     <files-path/> 代表context.getFilesDir()
     <cache-path/> 代表context.getCacheDir()
     <external-path/> 代表Environment.getExternalStorageDirectory()

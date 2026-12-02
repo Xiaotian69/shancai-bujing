@@ -25,6 +25,13 @@
             app:summary="@string/setting_bike_default"
             app:iconSpaceReserved="false"/>
 
+        <EditTextPreference
+            app:key="setting_altitude"
+            app:title="@string/setting_altitude"
+            app:defaultValue="@string/setting_altitude_default"
+            app:summary="@string/setting_altitude_default"
+            app:iconSpaceReserved="false"/>
+
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -85,19 +92,15 @@
             app:iconSpaceReserved="false"/>
 
         <Preference
-            app:key="setting_user_agreement"
-            app:title="@string/setting_user_agreement"
-            app:iconSpaceReserved="false"/>
-
-        <Preference
-            app:key="setting_disclaimer"
-            app:title="@string/setting_disclaimer"
-            app:iconSpaceReserved="false"/>
-
-        <Preference
             app:key="setting_license_protocol"
             app:title="@string/setting_license_protocol"
             app:summary="@string/setting_license_protocol_summary"
+            app:iconSpaceReserved="false"/>
+
+        <Preference
+            app:key="setting_yingsuo_link"
+            app:title="@string/setting_upstream_link"
+            app:summary="@string/setting_upstream_link_summary"
             app:iconSpaceReserved="false"/>
 
         <Preference
@@ -111,25 +114,6 @@
             app:title="@string/setting_project_link"
             app:summary="@string/setting_project_link_summary"
             app:iconSpaceReserved="false"/>
-
-        <Preference
-            app:key="setting_contact_qq"
-            app:title="@string/campus_contact_qq"
-            app:summary="@string/campus_contact_qq_number"
-            app:iconSpaceReserved="false" />
-
-        <Preference
-            app:key="setting_contact_email"
-            app:title="@string/campus_contact_email"
-            app:summary="@string/campus_contact_email_address"
-            app:iconSpaceReserved="false" />
-
-        <Preference
-            app:key="setting_ai_recharge"
-            app:title="@string/campus_ai_recharge"
-            app:summary="@string/campus_ai_website"
-            app:iconSpaceReserved="false" />
-
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -145,4 +129,9 @@
             app:key="setting_reg_code"
             app:iconSpaceReserved="false"/>
     </PreferenceCategory>
+    <Preference
+        app:key="classic_contact"
+        app:title="@string/classic_contact_title"
+        app:summary="@string/classic_contact_body"
+        app:selectable="false" />
 </PreferenceScreen>

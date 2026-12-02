@@ -7,19 +7,9 @@ if (localPropertiesFile.exists()) {
         localProperties.load(stream)
     }
 }
-def privateLocalProperties = new Properties()
-def privateLocalPropertiesFile = rootProject.file('local.private.properties')
-if (privateLocalPropertiesFile.exists()) {
-    privateLocalPropertiesFile.withInputStream { stream ->
-        privateLocalProperties.load(stream)
-    }
-}
 
 def readLocalConfig = { name, defaultValue = "" ->
-    def value = privateLocalProperties.getProperty(name)
-    if (value == null || value.toString().trim().isEmpty()) {
-        value = localProperties.getProperty(name)
-    }
+    def value = localProperties.getProperty(name)
     if (value == null || value.toString().trim().isEmpty()) {
         value = project.findProperty(name)
     }
@@ -37,45 +27,22 @@ def mapsApiKey = readLocalConfig("MAPS_API_KEY")
 def mapsSafeCode = readLocalConfig("MAPS_SAFE_CODE")
 def shareApiBaseUrl = readLocalConfig("SHARE_API_BASE_URL")
 def baiduManifestApiKey = mapsApiKey.trim().isEmpty() ? "NO_BAIDU_MAPS_API_KEY_CONFIGURED" : mapsApiKey
-def projectKeystore = rootProject.file('keystore/ShancaiBujing.jks')
-def keystoreStorePassword = readLocalConfig("KEYSTORE_STORE_PASSWORD")
-def keystoreKeyAlias = readLocalConfig("KEYSTORE_KEY_ALIAS")
-def keystoreKeyPassword = readLocalConfig("KEYSTORE_KEY_PASSWORD")
-def hasLocalSigningConfig = projectKeystore.exists() &&
-        !keystoreStorePassword.trim().isEmpty() &&
-        !keystoreKeyAlias.trim().isEmpty() &&
-        !keystoreKeyPassword.trim().isEmpty()
-def algorithmTestModulesAvailable = rootProject.findProject(':algorithm-test-kit') != null &&
-        rootProject.findProject(':sensor-test-engine') != null
-
 android {
-    signingConfigs {
-        local {
-            if (hasLocalSigningConfig) {
-                storeFile projectKeystore
-                storePassword keystoreStorePassword
-                keyAlias keystoreKeyAlias
-                keyPassword keystoreKeyPassword
-            }
-        }
-    }
     ndkVersion '26.2.11394342'
     compileSdk 36
     buildToolsVersion '36.1.0'
     defaultConfig {
         applicationId "com.shancai.bujing"
-        minSdkVersion 28
-        targetSdkVersion 36
-        versionCode 10002
-        versionName 'v1.0.2' // https://semver.org/lang/zh-CN/
+        minSdkVersion 27
+        //noinspection ExpiredTargetSdkVersion
+        targetSdkVersion 32
+        versionCode 10003
+        versionName 'v1.0.3' // https://semver.org/lang/zh-CN/
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += ['zh', 'zh-rCN', 'en', 'en-rUS']
         ndk {
             //noinspection ChromeOsAbiSupport
             abiFilters "arm64-v8a"
-        }
-        if (hasLocalSigningConfig) {
-            signingConfig signingConfigs.local
         }
         manifestPlaceholders = [
                 BAIDU_MAPS_API_KEY: baiduManifestApiKey
@@ -99,17 +66,7 @@ android {
             // R8 configuration files.
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
 
-            if (hasLocalSigningConfig) {
-                signingConfig signingConfigs.local
-            }
             multiDexEnabled true
-            buildConfigField "boolean", "ENABLE_ALGORITHM_TEST", "false"
-        }
-        debug {
-            if (hasLocalSigningConfig) {
-                signingConfig signingConfigs.local
-            }
-            buildConfigField "boolean", "ENABLE_ALGORITHM_TEST", algorithmTestModulesAvailable ? "true" : "false"
         }
     }
     buildFeatures {
@@ -130,11 +87,6 @@ android {
     sourceSets {
         main {
             jniLibs.srcDirs = ['libs']
-        }
-        if (!algorithmTestModulesAvailable) {
-            debug {
-                java.srcDirs = []
-            }
         }
     }
     dependenciesInfo {
@@ -178,10 +130,6 @@ dependencies {
     implementation 'com.elvishew:xlog:1.11.1'
     implementation 'io.noties.markwon:core:4.6.2'
     implementation files('libs/BaiduLBS_Android.jar')
-    if (algorithmTestModulesAvailable) {
-        debugImplementation project(':algorithm-test-kit')
-        debugImplementation project(':sensor-test-engine')
-    }
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test:runner:1.6.2'

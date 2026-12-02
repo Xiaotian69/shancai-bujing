@@ -2,15 +2,11 @@ sdk.dir=C\:\\path\\to\\Android\\Sdk
 
 # Baidu Android map SDK authentication.
 # Create an Android AK in Baidu LBS console and bind it to:
-#   package: com.acooldog.toolbox
+#   package: com.shancai.bujing
 #   SHA1: your signing certificate SHA1
 MAPS_API_KEY=
 MAPS_SAFE_CODE=SHA1;com.shancai.bujing
 
-# Keep the real backend URL in ignored local.private.properties.
+# Shared route backend base URL, for example:
+# SHARE_API_BASE_URL=http://10.0.2.2:8080/
 SHARE_API_BASE_URL=
-
-# Optional local signing configuration. Keep actual values in ignored local.private.properties.
-KEYSTORE_STORE_PASSWORD=
-KEYSTORE_KEY_ALIAS=
-KEYSTORE_KEY_PASSWORD=

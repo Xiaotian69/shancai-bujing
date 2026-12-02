@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#712C41</color>
-    <color name="colorPrimaryDark">#562338</color>
-    <color name="colorAccent">#8D4960</color>
+    <color name="colorPrimary">#70293F</color>
+    <color name="colorPrimaryDark">#592134</color>
+    <color name="colorAccent">#955237</color>
     <color name="colorOnPrimary">#ffffffff</color>
-    <color name="nfc_status_success">#2e7d32</color>
-    <color name="nfc_status_warning">#d97706</color>
-    <color name="surfaceBackground">#F7F2ED</color>
+
+
+    <color name="surfaceBackground">#F4F0E8</color>
     <color name="surfaceCard">#FFFDF9</color>
-    <color name="surfaceStroke">#EBDCD6</color>
+    <color name="surfaceStroke">#D8D2C4</color>
     <color name="textPrimary">#1F2A33</color>
     <color name="textSecondary">#5E6B75</color>
 
