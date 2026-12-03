@@ -28,7 +28,7 @@ jobs:
       - name: Compile and test
         run: bash ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
       - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: shancai-bujing-arm64-debug
           path: app/build/outputs/apk/debug/*.apk
@@ -36,7 +36,7 @@ jobs:
       - name: Compile release
         run: bash ./gradlew :app:assembleRelease --no-daemon
       - name: Upload unsigned release APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: shancai-bujing-arm64-unsigned-release
           path: app/build/outputs/apk/release/*.apk
