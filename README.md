@@ -1,17 +1,16 @@
-# 山财步径 · 原版界面版
+# 山财步径
 
-以「牢大肘击校园跑」v1.2.0 为基础，沿用原版地图、绘制、路线库和模拟流程。界面使用山财步径的名称与配色，设置中可查看作者联系方式。
+以「牢大肘击校园跑」v1.2.0 为基础，沿用原版地图、绘制、路线库和模拟流程。界面使用山财步径的名称与配色，在「我的」可查看作者联系方式。
 
-## 使用
+## 快速上手
 
-1. 从首页进入「绘制路线」，搜索地点或在地图上逐点绘制，完成后保存。
-2. 在「路线模拟」中选择本地路线，可按速度或步频在地图上查看移动进度。
-3. 「版本发布」打开山财步径的 GitHub Releases。
+[下载 v1.0.4 安装包](https://github.com/Xiaotian69/shancai-bujing/releases/download/v1.0.4/ShancaiBujing-v1.0.4-arm64-v8a.apk) · [在线图文教程](docs/user-guide.md) · [下载教程 PDF](https://github.com/Xiaotian69/shancai-bujing/releases/download/v1.0.4/ShancaiBujing-v1.0.4-User-Guide-zh-CN.pdf)
 
-在「我的」可以复制作者 QQ `479913190`、打开邮箱或访问 AI 会员充值网站。这里也有 CampusSign 入口和安装包交流群。
+1. 打开「路线 → 搜索校区」，从搜索结果中选「迎泽校区」或「坞城校区」。也可以点「手动绘制」直接进地图。
+2. 放大地图，沿可通行的道路逐点绘制。比如从坞城校区旗杆旁出发，经过 5 号楼后回到起点。画好后点「保存路线」。
+3. 打开「路线库」选择刚保存的路线，即可进入路线模拟。也可以从「路线模拟 → 选路线 → 本地路线」打开它。
 
-- [作者邮箱](mailto:andyzhao722@gmail.com) · [AI 会员充值](https://xiaotianer.cc)
-- [CampusSign](https://github.com/Xiaotian69/CampusSign) · QQ 群 `1129941030`
+在「我的」能找到「版本发布」、作者 QQ `479913190` 和安装包交流群 `1129941030`。[作者邮箱](mailto:andyzhao722@gmail.com) · [AI 会员充值](https://xiaotianer.cc) · [CampusSign](https://github.com/Xiaotian69/CampusSign)
 
 ## 系统支持
 
