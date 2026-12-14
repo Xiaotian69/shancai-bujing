@@ -1,2 +1,3 @@
-rootProject.name = "fuckschoolrun"
+rootProject.name = "CampusRun"
 include ':app'
+include ':universal'

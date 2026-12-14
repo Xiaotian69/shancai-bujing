@@ -3,7 +3,7 @@ name: Android Build
 on:
   push:
     branches: [main]
-    paths: [app/**, gradle/**, "*.gradle", gradle.properties, gradlew, .github/workflows/android-build.yml]
+    paths: [universal/**, app/**, gradle/**, "*.gradle", gradle.properties, gradlew, .github/workflows/android-build.yml]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,19 @@ jobs:
           sdkmanager_bin=$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' | sort -V | tail -n 1)
           test -x "$sdkmanager_bin"
           "$sdkmanager_bin" "platforms;android-36" "build-tools;36.1.0"
+      - name: Check Universal Edition calculations and build offline HTML
+        run: |
+          node --test universal/test/planner.test.cjs
+          node universal/pack.mjs
+      - name: Build Universal Edition
+        run: bash ./gradlew :universal:assembleDebug :universal:assembleRelease :universal:lintRelease --no-daemon
+      - name: Upload Universal Edition
+        uses: actions/upload-artifact@v4
+        with:
+          name: CampusRun-Universal-debug
+          path: |
+            universal/build/outputs/apk/debug/*.apk
+            universal/build/offline/*.html
       - name: Compile and test
         run: bash ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
       - name: Upload debug APK

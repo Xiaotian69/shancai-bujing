@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f3f5f0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
+  <title>校园步径 · 乐跑通用版</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-plan" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0zM12 14l5-6M6 12h1m5-6v1m5 5h1"/><circle cx="12" cy="14" r="1.3"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></symbol>
+  <symbol id="i-ready" viewBox="0 0 24 24"><path d="m4 6 2 2 3-4m-5 9 2 2 3-4M12 6h8m-8 7h8M4 20h16"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+</svg>
+<div class="shell">
+  <header>
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#083f35"/><path d="M12 35 23 14C28 6 39 13 34 22L30 30C26 37 16 31 21 23L24 18" fill="none" stroke="#ccfe72" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="34" r="3.3" fill="white"/></svg>校园步径 <small>通用版</small></div>
+    <button id="help" class="link">使用说明</button>
+  </header>
+  <div class="selector">
+    <select id="plans" aria-label="切换跑步计划"></select>
+    <button id="new" class="link">＋ 新建</button>
+    <button id="manage" aria-label="管理当前计划" class="link">管理</button>
+  </div>
+  <main>
+    <section id="plan" class="page">
+      <div class="hero">
+        <svg class="track" viewBox="0 0 230 210" aria-hidden="true"><g transform="translate(28 -20) rotate(31 100 110)" fill="none">
+          <rect x="20" y="0" width="160" height="244" rx="80" stroke="#699d85" stroke-width="1.3"/>
+          <rect x="30" y="10" width="140" height="224" rx="70" stroke="#699d85" stroke-width="1.3"/>
+          <rect x="40" y="20" width="120" height="204" rx="60" stroke="#73a690" stroke-width="1.3"/>
+          <rect x="50" y="30" width="100" height="184" rx="50" stroke="#73a690" stroke-width="1.3"/>
+          <rect x="60" y="40" width="80" height="164" rx="40" stroke="#73a690" stroke-width="1.3"/>
+          <path d="M30 151V80a70 70 0 0 1 140 0v8" stroke="#c8fa68" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="170" cy="90" r="6" fill="#c8fa68" stroke="#073d34" stroke-width="2"/>
+        </g></svg>
+        <div class="heroText"><div id="targetlabel">预计用时</div><strong id="duration" aria-live="polite">14:00</strong></div>
+        <div class="figures"><div><span>需要跑</span><b id="laps">5 圈</b></div><div><span id="lapsublabel">每圈用时</span><b id="split">02:48</b></div></div>
+      </div>
+      <article class="card form">
+        <h2>这次怎么跑</h2>
+        <label>目标距离<span><input id="km" aria-label="目标距离（公里）" inputmode="decimal" maxlength="7"> 公里</span></label>
+        <label>每圈距离<span><input id="lap" aria-label="每圈距离（米）" inputmode="numeric" maxlength="5"> 米</span></label>
+        <label>目标配速<span><input id="pace" aria-label="目标配速（分秒）" placeholder="7:00" maxlength="5"> 分/公里</span></label>
+        <details id="bounds"><summary>学校配速要求<span>可选</span></summary>
+          <label>最快配速<span><input id="fast" aria-label="最快配速" maxlength="5" placeholder="如 5:00"> 分/公里</span></label>
+          <label>最慢配速<span><input id="slow" aria-label="最慢配速" maxlength="5" placeholder="如 9:00"> 分/公里</span></label>
+          <p>仅在乐跑显示配速区间时填写。每公里用时越短，速度越快。</p>
+        </details>
+        <p id="feedback" role="status" hidden></p>
+      </article>
+      <article class="card splits">
+        <details id="table"><summary>每圈什么时候到<span id="tableCaption"></span></summary>
+          <table><thead><tr><th>位置</th><th>累计距离</th><th>累计用时</th></tr></thead><tbody id="splits"></tbody></table>
+        </details>
+      </article>
+      <div class="hint" id="sampleHint">示例数值可改。打开步道乐跑，按本校规则填写。</div>
+      <button class="primary" data-next="map">去画路线 <svg class="icon"><use href="#i-next"/></svg></button>
+    </section>
+    <section id="map" class="page" hidden>
+      <div class="maptitle"><div><span id="maplabel">路线估算</span><h1 id="distance">0 米</h1></div><div class="maptools"><button id="zoom" aria-label="切换底图缩放倍数">放大</button><button id="photo" class="small">导入地图截图</button></div><input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden></div>
+      <p id="maphelp" class="hint">在示例图上点选起点，沿道路逐个添加转弯点。</p>
+      <div class="mapwrap">
+        <svg id="drawing" viewBox="0 0 360 260" role="img" aria-label="点选地图添加路线点">
+          <g id="demo">
+            <rect width="360" height="260" fill="#e4eadc"/>
+            <path d="M0 43H360M0 208H360M50 0V260M258 0V260M0 136H50M258 100H360M258 166H360" stroke="#fffdfa" stroke-width="13" fill="none"/>
+            <path d="M127 0V43M163 208V260M309 0V43M316 208V260" stroke="#fffdfa" stroke-width="8"/>
+            <g fill="#ccd2c5"><rect x="84" y="8" width="31" height="23" rx="4"/><rect x="140" y="7" width="95" height="25" rx="4"/><rect x="271" y="52" width="74" height="36" rx="4"/><rect x="272" y="112" width="67" height="38" rx="4"/><rect x="273" y="181" width="60" height="15" rx="2"/><rect x="10" y="52" width="27" height="66" rx="3"/><rect x="11" y="155" width="26" height="40" rx="3"/><rect x="68" y="221" width="71" height="29" rx="4"/><rect x="186" y="222" width="52" height="29" rx="4"/></g>
+            <g fill="#abd3aa"><circle cx="84" cy="73" r="10"/><circle cx="70" cy="90" r="7"/><circle cx="231" cy="174" r="9"/><circle cx="217" cy="189" r="7"/><circle cx="328" cy="25" r="8"/><circle cx="289" cy="21" r="10"/><circle cx="22" cy="17" r="11"/></g>
+            <rect x="76" y="68" rx="57" width="158" height="115" fill="#de8974"/>
+            <rect x="92" y="84" rx="41" width="126" height="83" fill="#9fcaaa"/>
+            <g fill="none" stroke="white" stroke-width="1.2" opacity=".9">
+              <rect x="81" y="73" width="148" height="105" rx="52.5"/><rect x="86" y="78" width="138" height="95" rx="47.5"/>
+              <path d="M112 97H198V154H112ZM155 97V154M112 111H125V140H112M198 111H185V140H198"/><circle cx="155" cy="125" r="12"/>
+            </g>
+            <g fill="#4b5e55" font-size="11" text-anchor="middle" font-weight="bold"><text x="306" y="135">图书馆</text><text x="104" y="240">教学楼</text><text x="308" y="74">食堂</text><text x="187" y="23">看台</text><text x="155" y="129">操场</text></g>
+            <g transform="translate(278 232)"><rect width="67" height="24" y="-9" rx="5" fill="#ffffff" opacity=".88"/><text x="33" y="2" text-anchor="middle" font-size="9">100 米</text><path d="M8 5V9H58V5" stroke="#233c36" stroke-width="1.7" fill="none"/></g>
+          </g>
+          <image id="photoBg" width="360" height="260" preserveAspectRatio="none" visibility="hidden"/>
+          <g id="lines"></g>
+        </svg>
+        <span id="mapbadge">示例图</span>
+      </div>
+      <div class="group"><button id="undo">撤销</button><button id="close">回到起点</button><button id="clear">重画</button></div>
+      <div id="scaleBox" class="card" hidden>
+        <h2>先校准距离</h2><p>在截图比例尺的左右两端各点一下，再填写这段线代表的米数。也可以用已知长度的直路。</p>
+        <label>实际长度<span><input id="known" inputmode="decimal" placeholder="如 100" maxlength="7"> 米</span></label>
+        <button class="primary" id="confirmScale">确认比例尺</button>
+      </div>
+      <div class="card" id="routeSummary"><h2 id="diff">点一下地图开始画</h2>
+        <p id="routeTip">想用本校地图？导入一张俯视截图，保留比例尺。</p>
+        <button class="primary" id="asLap" disabled>将闭合路线用作一圈</button>
+      </div>
+      <div class="under"><button id="example" class="link">还原示例图</button><button id="recalibrate" class="link" hidden>重新校准</button>
+      <button class="link" data-next="ready">去看跑前清单 →</button></div>
+    </section>
+    <section id="ready" class="page" hidden>
+      <article class="card">
+        <h2>这次要经过哪儿？</h2>
+        <p>照着乐跑本次分配的地点填写。这里的勾选只供自己核对，回到乐跑看实际打卡状态。</p>
+        <div class="newPoint"><input id="checkpoint" aria-label="打卡点名称" maxlength="24" placeholder="例如 图书馆东门"><button class="small" id="addPoint">添加</button></div>
+        <ul id="checklist"></ul>
+        <div class="under"><span id="checked"></span><button id="uncheck" class="link">重置勾选</button></div>
+      </article>
+      <article class="card"><h2>出发前核对</h2><div id="brief"></div>
+        <p>查看乐跑里的有效时段、跑区和点位。实际跑步、记录和成绩查询都在步道乐跑完成。</p>
+        <a id="launch" class="primary" href="campusrun://open-lepao" hidden>打开步道乐跑 <svg class="icon"><use href="#i-next"/></svg></a>
+        <p id="webHint" class="notice">网页版请从手机桌面打开步道乐跑。</p>
+      </article>
+      <button class="link" data-next="plan">← 返回计划</button>
+    </section>
+  </main>
+  <p id="storage" class="hint" role="status"></p>
+  <nav aria-label="主导航">
+    <button data-next="plan" aria-current="page"><svg class="icon"><use href="#i-plan"/></svg>计划</button>
+    <button data-next="map"><svg class="icon"><use href="#i-map"/></svg>路线</button>
+    <button data-next="ready"><svg class="icon"><use href="#i-ready"/></svg>跑前清单</button>
+  </nav>
+</div>
+<div id="overlay" hidden>
+  <div role="dialog" aria-modal="true" class="sheet" aria-labelledby="sheetTitle">
+    <button class="exit" id="exit" aria-label="关闭">×</button>
+    <h2 id="sheetTitle"></h2>
+    <div id="sheetContent"></div>
+    <input id="planName" aria-label="计划名称" placeholder="例如 东校区操场" maxlength="22" hidden>
+    <div id="actions"></div>
+  </div>
+</div>
+<div id="toast" role="status" hidden></div>
+<script src="planner.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
