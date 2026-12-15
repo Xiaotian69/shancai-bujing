@@ -54,7 +54,7 @@ public final class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setBlockNetworkLoads(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " CampusRunAndroid/1.1");
+        settings.setUserAgentString(settings.getUserAgentString() + " CampusRunAndroid/" + BuildConfig.VERSION_NAME);
         browser.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView page, WebResourceRequest request) {
                 String url = request.getUrl().toString();

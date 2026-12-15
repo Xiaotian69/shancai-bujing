@@ -4,9 +4,9 @@
 
 **跑两公里，绕学校要跑几圈？**
 
-按本校步道乐跑的要求填距离和配速。知道一圈多长，直接算。拿不准，就在校园地图上画一圈。
+按本校步道乐跑的要求填距离和配速。知道一圈多长，直接算。拿不准，就在校园地图上画一圈，预览跑满目标时会到哪个路口。
 
-[**下载 Android 通用版**](https://github.com/Xiaotian69/shancai-bujing/releases/download/v1.1.0/CampusRun-v1.1.0-Universal.apk)　·　[**下载离线网页版**](https://github.com/Xiaotian69/shancai-bujing/releases/download/v1.1.0/CampusRun-v1.1.0-Universal.html)　·　[跟图练一遍](#跟图练一遍)　·　[English](README.en.md)
+[**下载 Android 通用版**](https://github.com/Xiaotian69/shancai-bujing/releases/download/v1.2.0/CampusRun-v1.2.0-Universal.apk)　·　[**下载离线网页版**](https://github.com/Xiaotian69/shancai-bujing/releases/download/v1.2.0/CampusRun-v1.2.0-Universal.html)　·　[跟图练一遍](#跟图练一遍)　·　[English](README.en.md)
 
 <img alt="计划页，两公里共五圈，十四分钟" width="30%" src="docs/universal/plan.png"> <img alt="沿操场附近的道路规划一圈" width="30%" src="docs/universal/route4.png"> <img alt="准备出发前核对点位" width="30%" src="docs/universal/check3.png">
 
@@ -20,6 +20,7 @@
 | --- | --- | --- |
 | 每圈要跑多久 | 计划 | 总用时、整圈数、剩余米数和分圈累计时间 |
 | 沿宿舍楼和操场绕一圈多远 | 路线 | 用带比例尺的地图截图估算路线长度，闭合后可作为每圈距离 |
+| 差半圈时应该跑到哪里 | 路线 → 预览全程 | 看预计终点，沿着画好的方向拖动进度条，查看每个位置的累计距离和用时 |
 | 今天要经过哪几个点 | 跑前清单 | 记下本次点位，出发前逐个核对，安卓端提供打开步道乐跑的快捷入口 |
 
 校园步径是独立的跑前规划工具。学校的要求由你从步道乐跑页面读出并填写。**跑步记录、实际打卡和成绩确认都在步道乐跑完成。** 本工具不接收乐跑账号，不读取其数据，也不向它传入路线、位置或成绩。
@@ -28,9 +29,11 @@
 
 | 选择 | 怎么用 |
 | --- | --- |
-| [Android 通用版 APK](https://github.com/Xiaotian69/shancai-bujing/releases/download/v1.1.0/CampusRun-v1.1.0-Universal.apk) | 安卓 8.1 及以上，使用系统 WebView。下载文件名以 `-Universal.apk` 结尾的安装包，在手机文件管理中打开安装，桌面图标叫「校园步径」 |
-| [单文件离线版 HTML](https://github.com/Xiaotian69/shancai-bujing/releases/download/v1.1.0/CampusRun-v1.1.0-Universal.html) | 下载后用现代浏览器打开，电脑也能试。需要支持 JavaScript 和本地文件访问，聊天软件的文件预览可能无法运行。请自行打开步道乐跑 |
-| [所有文件及校验值](https://github.com/Xiaotian69/shancai-bujing/releases/tag/v1.1.0) | 展开 Assets 查看 APK、HTML 和 SHA256SUMS.txt。GitHub 自动附带的 Source code 是源码 |
+| [Android 通用版 APK](https://github.com/Xiaotian69/shancai-bujing/releases/download/v1.2.0/CampusRun-v1.2.0-Universal.apk) | 安卓 8.1 及以上，使用系统 WebView。下载文件名以 `-Universal.apk` 结尾的安装包，在手机文件管理中打开安装，桌面图标叫「校园步径」 |
+| [单文件离线版 HTML](https://github.com/Xiaotian69/shancai-bujing/releases/download/v1.2.0/CampusRun-v1.2.0-Universal.html) | 下载后用现代浏览器打开，电脑也能试。需要支持 JavaScript 和本地文件访问，聊天软件的文件预览可能无法运行。请自行打开步道乐跑 |
+| [所有文件及校验值](https://github.com/Xiaotian69/shancai-bujing/releases/tag/v1.2.0) | 展开 Assets 查看 APK、HTML 和 SHA256SUMS.txt。GitHub 自动附带的 Source code 是源码 |
+
+用过安卓通用版 v1.1.0 的同学可以直接覆盖安装 v1.2.0，保留本机计划。先卸载会删除原来的数据。
 
 两个版本都能离线规划。Android 版独立安装，原山财版可以继续保留，两边的本地计划各自保存。iPhone 和 iPad 暂无原生安装包，可以在电脑上打开离线版。
 
@@ -63,7 +66,8 @@
 3. 点比例尺的左、右端点。假设刻度写着 100 米，在「实际长度」填 100，点「确认比例尺」。没有刻度时可以用一段知道准确长度的直路。
 4. 点一下起点，在每个路口和转弯处继续点。点「放大」和「再放大」可以放到 2 倍和 4 倍，拖动查看地图。点错用「撤销」。
 5. 最后一段能沿直路回到起点时，点「回到起点」。如果中间有建筑物，先把转弯点补齐。点「打开路线」可以继续改。
-6. 点「将闭合路线用作一圈」，返回计划页看圈数和剩余距离。只想估算一条单程路线时，可以不闭合。
+6. 闭合后，橙色标记表示跑满目标距离时的预计终点。点「预览全程」时，蓝点按你点选路口的顺序移动。点「暂停」可停在某个位置，也可拖动进度条查看对应的累计米数和预计用时。
+7. 往下滑，点「将闭合路线用作一圈」，返回计划页看圈数和剩余距离。只想估算一条单程路线时，可以不闭合。
 
 #### 跟图练一遍
 
@@ -73,6 +77,20 @@
 | --- | --- | --- |
 | <img src="docs/universal/scale.png" width="255" alt="点击一百米刻度的两端"> | <img src="docs/universal/route4.png" width="255" alt="按四个路口闭合"> | <img src="docs/universal/recalc.png" width="255" alt="两公里约需一圈再跑五百米"> |
 | 点图右下角刻度两端，输入 100 米 | 沿操场外围的四个白色路口画一圈 | 目标 2 公里，约需 1 圈再跑 500 米 |
+
+#### 最后 500 米要跑到哪儿？
+
+从图中操场左上方出发，依次点右上、右下、左下，再点「回到起点」。假设一圈是 1,500 米，目标是 2 公里，配速是 7:00。第一圈跑完正好回到起点，还要沿同一方向跑 500 米，预计终点在右侧靠近图书馆的那段路上。
+
+<img src="docs/universal/playing.png" width="290" alt="全程预览中，蓝点沿路线移动，橙色标记是预计终点">
+
+| 把进度条拖到 | 预计累计用时 | 应该在哪里 |
+| --- | --- | --- |
+| 500 米 | 03:30 | 第一次经过橙色标记，还没完成目标 |
+| 1,500 米 | 10:30 | 第一圈结束，回到起点 |
+| 2,000 米 | 14:00 | 第二次经过橙色标记，到达预计终点 |
+
+进度条用几秒钟演示路线，旁边的时间按你的配速计算。路线预览只在这张图上移动标记。恰好跑整数圈时，预计终点和起点重合。
 
 **为什么我的结果差几米？** 这张图按道路中线计算约为 1,492 米，手机手点示例为 1,500 米。端点位置、取点疏密和地图缩放都会影响结果。把比例尺放大后再点，弯道多加几个点。这里估的是平面折线路程。
 
@@ -93,9 +111,11 @@
 
 **怎么找不到我的学校？**　直接新建计划，按本校数据填写即可。用路线功能时选择自己的地图截图。
 
+**为什么没看到「预览全程」？**　先检查计划页的目标距离与配速，再确认已经校准刻度、至少选了两个不同的点，并点了「回到起点」。每圈估算长度需在 10 到 20,000 米之间。局部放大时，点「预览全程」会自动切回整张图。
+
 **步道乐跑打不开怎么办？**　请先从桌面确认本机的步道乐跑能正常启动。快捷入口仅尝试启动 Android 包 `com.lptiyu.tanke`。网页版需手动切换应用。
 
-**测过哪些环境？**　已在 Android 16 模拟器上验证安装、导入、标尺校准、画线、圈数换算和点位清单。Android 15 模拟器安装步道乐跑 4.2.6 后，系统接受了启动请求，乐跑随后退出。尚未在实体手机验证。离线版在 Edge 测试了移动和桌面宽度。
+**测过哪些环境？**　已在 Android 16 模拟器上验证安装、导入、标尺校准、画线、圈数换算和点位清单。覆盖升级到 v1.2.0 后，路线和清单保留，全程预览可用。Android 15 模拟器安装步道乐跑 4.2.6 后，系统接受了启动请求，乐跑随后退出。尚未在实体手机验证。离线版在 Edge 测试了移动和桌面宽度。
 
 **想继续用山财版？**　[山财步径 v1.0.4](https://github.com/Xiaotian69/shancai-bujing/releases/tag/v1.0.4) 保留迎泽、坞城校区入口，以及原有路线库。可查阅[原版使用教程](docs/user-guide.md)和[山财版构建说明](docs/build-guide.md)。
 

@@ -48,6 +48,7 @@
   function empty(parent){while(parent.firstChild)parent.removeChild(parent.firstChild)}
   function hideSheet(){ $('overlay').hidden=true; }
   function modal(title,descriptions,actions,name){
+    pauseRoute();
     $('overlay').hidden=false;
     $('sheetTitle').textContent=title;
     const text=$('sheetContent');empty(text);
@@ -72,7 +73,7 @@
   });
   $('help').onclick=()=>modal('怎么配合步道乐跑用？',[
     '1　打开步道乐跑，确认本校的距离、配速、有效时段和跑区。回到「计划」填数字，点「每圈什么时候到」看累计用时。',
-    '2　「路线」可导入带比例尺的俯视截图。放大后拖动画面，在刻度线两端各点一下，填实际米数后沿道路画线。闭合后可以把估算长度用作每圈距离。',
+    '2　「路线」可导入带比例尺的俯视截图，在刻度线两端各点一下，填实际米数后沿道路画线。点「回到起点」，橙色标记表示预计终点。点「预览全程」或拖动进度条查看沿途位置和估算用时。',
     '3　「跑前清单」记下本次要经过的点位。回到步道乐跑开始和结束跑步，再核对成绩。计划与勾选只保存在本机，不会提交给学校。',
     '换校区时点「新建」，点计划名可以切换。卸载或清除应用数据会移除本机计划。'
   ],[['知道了']]);
@@ -114,6 +115,7 @@
     show(data.page);
   }
   function show(name){
+    pauseRoute();
     data.page=name;
     document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==name);
     document.querySelectorAll('nav button').forEach(b=>{
@@ -202,10 +204,78 @@
   }
   drawing.addEventListener('pointerup',endDrag);
   drawing.addEventListener('pointercancel',endDrag);
+
+  // The preview is transient. It only changes the marker on the visible SVG.
+  let playback=null, frameId=null;
+  const playButton=$('playRoute'), slider=$('metreSlider');
+  function pauseRoute(){
+    if(frameId!==null)cancelAnimationFrame(frameId);
+    frameId=null;
+    playButton.textContent=playback && playback.at>0 && playback.at<playback.info.metres?'继续预览':'预览全程';
+  }
+  function seekRoute(metres){
+    const p=playback;
+    if(!p)return;
+    const at=Math.max(0,Math.min(metres,p.info.metres));
+    const pos=p.locate(at);
+    p.at=at;
+    p.dot.setAttribute('cx',pos.x);
+    p.dot.setAttribute('cy',pos.y);
+    const done=at===p.info.metres;
+    p.dot.setAttribute('visibility',done?'hidden':'visible');
+    const step=done?at:Math.floor(at);
+    if(p.last===step)return;
+    p.last=step;
+    const text=step+' 米 · '+M.time(step*p.info.target/1000);
+    slider.value=step;
+    slider.setAttribute('aria-valuetext',text);
+    $('progressInfo').textContent=text;
+  }
+  function mountPlayback(points,info,factor){
+    const locate=M.pathLocator(points,info.lap);
+    if(!locate)return;
+    const end=locate(info.metres);
+    svg('circle',{id:'finishMark',cx:end.x,cy:end.y,r:9.1*factor,fill:'#ed510f',stroke:'white','stroke-width':2.1*factor});
+    svg('circle',{cx:end.x,cy:end.y,r:3.1*factor,fill:info.rest?'white':'#075637'});
+    const dot=svg('circle',{id:'previewMark',r:6.5*factor,fill:'#1131ba',stroke:'#fff','stroke-width':2.5*factor});
+    playback={info,locate,dot,at:0};
+    slider.max=info.metres;
+    $('playback').hidden=false;
+    seekRoute(info.metres);
+    pauseRoute();
+  }
+  playButton.onclick=()=>{
+    if(!playback)return;
+    if(frameId!==null){pauseRoute();return}
+    if(zoom!==1){
+      const saved=playback.at;
+      resetZoom();draw();seekRoute(saved);
+    }
+    const p=playback;
+    if(p.at===p.info.metres)seekRoute(0);
+    const start=p.at, origin=performance.now();
+    // Give short routes enough screen time and avoid rapid loops.
+    const speed=Math.min(p.info.lap/5200,p.info.metres/8000);
+    playButton.textContent='暂停';
+    function tick(now){
+      if(p!==playback)return;
+      seekRoute(start+Math.max(0,now-origin)*speed);
+      if(p.at>=p.info.metres)pauseRoute();
+      else frameId=requestAnimationFrame(tick);
+    }
+    frameId=requestAnimationFrame(tick);
+  };
+  slider.oninput=()=>{seekRoute(Number(slider.value));pauseRoute()};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRoute()});
+  window.addEventListener('pagehide',pauseRoute);
   function draw(){
+    pauseRoute();
+    playback=null;
+    $('playback').hidden=true;
     const r=route(), cal=!r.scale, points=cal?r.marks:r.points;
     const lens=M.distance(r.points,r.scale,r.closed);
-    const info=M.plan(plan());
+    const useRoute=!cal&&r.closed&&lens>=10&&lens<=20000;
+    const info=M.plan(useRoute?{...plan(),lap:String(lens)}:plan());
     viewport();
     $('demo').setAttribute('visibility',r.image?'hidden':'visible');
     $('photoBg').setAttribute('visibility',r.image?'visible':'hidden');
@@ -220,22 +290,23 @@
     $('maphelp').textContent=cal?(r.marks.length<2?'点选比例尺的第 '+(r.marks.length+1)+' 个端点。':'填写两点间的实际米数，然后确认。') :
       r.closed?'路线已闭合。点「打开路线」可以继续修改。':
       r.points.length?'依次点击转弯点，沿实际能走的路画。':'点一下起点，再沿道路点选转弯处。';
-    if(zoom>1)$('maphelp').textContent=zoom+' 倍 · 拖动画面，轻点'+(cal?'比例尺端点。':'添加转弯点。');
+    if(useRoute&&!info.error)$('maphelp').textContent=info.rest?'橙色标记是预计终点。拖动进度条看沿途用时。':'跑满目标刚好回到起点，橙色标记与起点重合。';
+    if(zoom>1)$('maphelp').textContent=zoom+' 倍 · 拖动画面，'+(cal?'轻点比例尺端点。':r.closed?'点「还原」查看整条路线。':'轻点添加转弯点。');
     $('scaleBox').hidden=!cal;$('routeSummary').hidden=cal;
     $('recalibrate').hidden=!r.image||cal;
     $('close').textContent=r.closed?'打开路线':'回到起点';
     $('close').disabled=cal||points.length<2;
     $('undo').disabled=!points.length;
     $('clear').disabled=!points.length;
-    $('asLap').disabled=cal||!r.closed||!lens||lens<10||lens>20000;
+    $('asLap').disabled=!useRoute;
     $('example').hidden=!r.image;
     if(!cal){
       const diff=info.metres-lens;
       $('diff').textContent=!lens?'画好一圈，再算圈数':info.error?'请先完善跑步计划':diff===0?'刚好达到目标距离':diff>0?'离目标还差 '+diff+' 米':'超过目标 '+(-diff)+' 米';
       $('routeTip').textContent=!r.image?'示例图只供练习。计算本校距离请导入自己的截图。':
         '路线按平面折线估算，拐弯处可以多点几下。以实际跑步记录为准。';
-      if(r.closed && lens && !info.error && !$('asLap').disabled){
-        $('routeTip').textContent='按此路线跑 '+plan().km+' 公里，需要 '+M.lapsLabel(M.plan({...plan(),lap:String(lens)}))+'。'+(r.image?'':'当前为示例图。');
+      if(useRoute && !info.error){
+        $('routeTip').textContent='按此路线跑 '+plan().km+' 公里，需要 '+M.lapsLabel(info)+'。'+(r.image?'':'当前为示例图。');
       }
     }
     empty($('lines'));
@@ -251,6 +322,7 @@
     points.forEach((p,i)=>{
       svg('circle',{cx:p.x,cy:p.y,r:((i===0||i===points.length-1)?6:3.2)*factor,fill:cal?'#ff690c':i===0?'#076e47':'#075fdb',stroke:'white','stroke-width':1.8*factor});
     });
+    if(useRoute&&!info.error)mountPlayback(points,info,factor);
   }
   function saveDraw(){draw();save()}
   $('drawing').addEventListener('click',e=>{

@@ -85,6 +85,13 @@
         </svg>
         <span id="mapbadge">示例图</span>
       </div>
+      <div id="playback" hidden>
+        <button id="playRoute" class="small" type="button">预览全程</button>
+        <div class="readout">
+          <div><span class="finishKey">预计终点</span><strong id="progressInfo"></strong></div>
+          <input type="range" id="metreSlider" value="0" min="0" step="1" aria-label="预览至多少米">
+        </div>
+      </div>
       <div class="group"><button id="undo">撤销</button><button id="close">回到起点</button><button id="clear">重画</button></div>
       <div id="scaleBox" class="card" hidden>
         <h2>先校准距离</h2><p>在截图比例尺的左右两端各点一下，再填写这段线代表的米数。也可以用已知长度的直路。</p>

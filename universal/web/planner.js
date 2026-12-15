@@ -61,7 +61,36 @@
   function lapsLabel(data) {
     return data.error ? '—' : [data.count ? data.count+' 圈' : '', data.rest ? data.rest+' 米' : ''].filter(Boolean).join(' + ');
   }
-  const api={pace, time, plan, segment, distance, calibration, lapsLabel};
+  // Locations are image pixels. Use the same whole-metre length as the split
+  // table so the marker and the displayed distance agree at every lap.
+  function pathLocator(points, lap) {
+    if (points.length < 2 || !Number.isFinite(lap) || lap <= 0) return null;
+    const legs = [];
+    let length = 0;
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i], b = points[(i + 1) % points.length];
+      const len = segment(a, b);
+      if (!Number.isFinite(len)) return null;
+      if (!len) continue;
+      legs.push({a, b, start:length, end:length+len, len});
+      length += len;
+    }
+    if (!length) return null;
+    return metres => {
+      if (!Number.isFinite(metres) || metres < 0) return null;
+      const along = metres % lap * length / lap;
+      let lo = 0, hi = legs.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (legs[mid].end <= along) lo = mid + 1;
+        else hi = mid;
+      }
+      const {a,b,start,len} = legs[lo];
+      const f = (along - start) / len;
+      return {x:a.x + (b.x - a.x)*f, y:a.y + (b.y - a.y)*f};
+    };
+  }
+  const api={pace, time, plan, segment, distance, calibration, lapsLabel, pathLocator};
   if(typeof module==='object' && typeof module.exports==='object') module.exports=api;
   else root.RunMath=api;
 })(typeof window!=='undefined'?window:globalThis);
