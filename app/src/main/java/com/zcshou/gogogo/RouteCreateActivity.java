@@ -59,6 +59,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class RouteCreateActivity extends BaseActivity {
+    public static final String EXTRA_CITY = "campus_city";
+    public static final String EXTRA_SCHOOL = "campus_school";
     public static final String EXTRA_CAMPUS_SEARCH = "campus_search";
     private static final String POI_NAME = "poi_name";
     private static final String POI_ADDRESS = "poi_address";
@@ -239,7 +241,7 @@ public class RouteCreateActivity extends BaseActivity {
             }
         });
         if (searchCampus) {
-            searchView.setQuery(getString(R.string.campus_search_query), false);
+            searchView.setQuery(getIntent().getStringExtra(EXTRA_SCHOOL), false);
         }
     }
 
@@ -248,7 +250,7 @@ public class RouteCreateActivity extends BaseActivity {
             return;
         }
         try {
-            String city = campusSearch ? getString(R.string.campus_search_city)
+            String city = campusSearch ? getIntent().getStringExtra(EXTRA_CITY)
                     : (TextUtils.isEmpty(currentCity) ? "北京" : currentCity);
             poiSearch.searchInCity(
                     new PoiCitySearchOption()

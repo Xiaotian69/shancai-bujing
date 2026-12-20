@@ -36,8 +36,8 @@ android {
         minSdkVersion 27
         //noinspection ExpiredTargetSdkVersion
         targetSdkVersion 32
-        versionCode 10004
-        versionName 'v1.0.4' // https://semver.org/lang/zh-CN/
+        versionCode 10300
+        versionName 'v1.3.0' // https://semver.org/lang/zh-CN/
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += ['zh', 'zh-rCN', 'en', 'en-rUS']
         ndk {
@@ -108,9 +108,9 @@ android {
             if (outputFile != null && outputFile.name.endsWith('.apk')) {
                 def fileName
                 if (variant.buildType.name == 'release') {
-                    fileName = "ShancaiBujing_${defaultConfig.versionName}_arm64-v8a_release.apk"
+                    fileName = "CampusMap_${defaultConfig.versionName}_arm64-v8a_release.apk"
                 } else {
-                    fileName = "ShancaiBujing_${defaultConfig.versionName}_arm64-v8a_debug.apk"
+                    fileName = "CampusMap_${defaultConfig.versionName}_arm64-v8a_debug.apk"
                 }
                 outputFileName=fileName
             }
