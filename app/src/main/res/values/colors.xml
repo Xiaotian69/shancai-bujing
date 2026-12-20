@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#70293F</color>
-    <color name="colorPrimaryDark">#592134</color>
-    <color name="colorAccent">#955237</color>
+    <color name="colorPrimary">#155BA7</color>
+    <color name="colorPrimaryDark">#103F79</color>
+    <color name="colorAccent">#00796F</color>
     <color name="colorOnPrimary">#ffffffff</color>
 
 
-    <color name="surfaceBackground">#F4F0E8</color>
-    <color name="surfaceCard">#FFFDF9</color>
-    <color name="surfaceStroke">#D8D2C4</color>
-    <color name="textPrimary">#1F2A33</color>
-    <color name="textSecondary">#5E6B75</color>
+    <color name="surfaceBackground">#F2F7FC</color>
+    <color name="surfaceCard">#FFFFFF</color>
+    <color name="surfaceStroke">#D3E1EE</color>
+    <color name="textPrimary">#142B43</color>
+    <color name="textSecondary">#50667A</color>
 
     <color name="white">#ffffff</color> <!-- 白色 -->
     <color name="ivory">#fffff0</color> <!-- 象牙色 -->

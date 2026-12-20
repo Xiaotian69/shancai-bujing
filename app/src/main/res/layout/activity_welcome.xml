@@ -24,7 +24,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:text="@string/app_name"
-            android:textColor="#FFF1DF"
+            android:textColor="#EAF6FF"
             android:textSize="42sp"
             android:textStyle="bold" />
 
@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="@string/campus_home_subtitle"
-            android:textColor="#F6D6B5"
+            android:textColor="#ACEEE5"
             android:textSize="16sp" />
 
         <com.google.android.material.button.MaterialButton
@@ -42,8 +42,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
             android:text="@string/welcome_btn_txt"
-            android:textColor="#562638"
-            app:backgroundTint="#F8D9B0"
+            android:textColor="#103F79"
+            app:backgroundTint="#A8F4E6"
             app:cornerRadius="11dp" />
 
         <CheckBox
@@ -51,13 +51,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:buttonTint="#F8D9B0"
+            android:buttonTint="#A8F4E6"
             android:clickable="false"
             android:focusable="false"
             android:focusableInTouchMode="false"
             android:gravity="center_vertical"
             android:text="@string/app_agreement_privacy"
-            android:textColor="#FFF1DF"
-            android:textColorLink="#F8D9B0" />
+            android:textColor="#EAF6FF"
+            android:textColorLink="#A8F4E6" />
     </LinearLayout>
 </ScrollView>
